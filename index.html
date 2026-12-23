@@ -190,16 +190,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </h1>
             </div>
 
-            <!-- Comemorações Islâmicas (calendário Hijri) -->
-            <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-sm">
-              <div class="flex items-center justify-between gap-gutter-sm">
-                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</h2>
-                <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
-              </div>
-              <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
-              <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
-            </div>
-
             <!-- 5 Daily Prayer Times -->
             <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between gap-gutter-sm">
@@ -246,8 +236,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </article>
           </div>
 
-          <!-- Right Column: Sheikh Contact, WhatsApp Group & Pix Donation -->
-          <div class="col-span-5">
+          <!-- Right Column: Sheikh Contact, WhatsApp Group & Pix Donation + Comemorações Islâmicas -->
+          <div class="col-span-5 flex flex-col gap-gutter-lg">
             <article data-component-id="card-donate" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
               <!-- Sheikh Photo, Name & WhatsApp -->
               <header class="flex items-center gap-gutter-md pb-4 border-b border-light-outline-variant">
@@ -291,6 +281,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 </p>
               </div>
             </article>
+
+            <!-- Comemorações Islâmicas (calendário Hijri) — colapsável (toggle maximizar/minimizar) -->
+            <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col">
+              <button id="commem-toggle-desktop" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="true" aria-controls="commem-body-desktop">
+                <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</span>
+                <span class="flex items-center gap-gutter-xs shrink-0">
+                  <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
+                  <span class="commem-chevron material-symbols-outlined text-title-md text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+                </span>
+              </button>
+              <div id="commem-body-desktop" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 1fr;">
+                <div class="overflow-hidden min-h-0">
+                  <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                    <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
+                    <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -618,16 +627,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           Centro Islâmico Al Ansar
         </h1>
 
-        <!-- Comemorações Islâmicas (calendário Hijri) -->
-        <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-sm">
-          <div class="flex items-center justify-between gap-gutter-sm">
-            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</h2>
-            <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
-          </div>
-          <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
-          <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
-        </div>
-
         <!-- 5 Daily Prayer Times -->
         <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-sm">
           <div class="flex items-center justify-between gap-gutter-sm">
@@ -712,6 +711,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             </p>
           </div>
         </article>
+
+        <!-- Comemorações Islâmicas (calendário Hijri) — colapsável (toggle maximizar/minimizar) -->
+        <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col">
+          <button id="commem-toggle-mobile" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="true" aria-controls="commem-body-mobile">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</span>
+            <span class="flex items-center gap-gutter-xs shrink-0">
+              <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
+              <span class="commem-chevron material-symbols-outlined text-title-md text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_more</span>
+            </span>
+          </button>
+          <div id="commem-body-mobile" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 1fr;">
+            <div class="overflow-hidden min-h-0">
+              <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
+                <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
+                <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
       <!-- Sheikh Feed Section -->
@@ -1214,8 +1232,47 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       setInterval(render, 60000);
       document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
 
-      // Hook para testes automatizados (datas Hijri e próximos eventos)
-      window.__alansarCommem = { render: render, upcoming: upcoming, todayHijri: function () { return hijriOf(new Date(startOfTodayUtc())); } };
+      // Toggle maximizar/minimizar (estado persistido em localStorage, compartilhado entre os layouts)
+      var LS_KEY = 'alansar-commem-collapsed';
+      var open = true;
+      try { open = localStorage.getItem(LS_KEY) !== '1'; } catch (e) {}
+
+      function applyToggle() {
+        document.querySelectorAll('.commem-toggle').forEach(function (btn) {
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+        document.querySelectorAll('.commem-body').forEach(function (body) {
+          body.style.gridTemplateRows = open ? '1fr' : '0fr';
+        });
+        document.querySelectorAll('.commem-chevron').forEach(function (ch) {
+          ch.style.transform = open ? '' : 'rotate(180deg)';
+        });
+      }
+
+      function setOpen(next, persist) {
+        open = next;
+        applyToggle();
+        if (persist) { try { localStorage.setItem(LS_KEY, open ? '0' : '1'); } catch (e) {} }
+      }
+
+      document.querySelectorAll('.commem-toggle').forEach(function (btn) {
+        btn.addEventListener('click', function () { setOpen(!open, true); });
+      });
+
+      // Estado inicial sem animação (evita flash de colapso no load)
+      document.querySelectorAll('.commem-body, .commem-chevron').forEach(function (el) { el.style.transition = 'none'; });
+      applyToggle();
+      void document.body.offsetHeight;
+      document.querySelectorAll('.commem-body, .commem-chevron').forEach(function (el) { el.style.transition = ''; });
+
+      // Hook para testes automatizados (datas Hijri, próximos eventos e toggle)
+      window.__alansarCommem = {
+        render: render,
+        upcoming: upcoming,
+        todayHijri: function () { return hijriOf(new Date(startOfTodayUtc())); },
+        isOpen: function () { return open; },
+        setOpen: function (next) { setOpen(!!next, true); }
+      };
     })();
   </script>
 
