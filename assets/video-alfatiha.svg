@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" role="img" aria-label="Alcorão Sagrado aberto para aula de recitação">
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0E5A43"/>
+      <stop offset="1" stop-color="#00412F"/>
+    </linearGradient>
+    <mask id="crescentMask">
+      <rect width="640" height="360" fill="white"/>
+      <circle cx="334" cy="52" r="22" fill="black"/>
+    </mask>
+  </defs>
+  <rect width="640" height="360" fill="url(#desk)"/>
+  <circle cx="320" cy="58" r="26" fill="#C59B27" mask="url(#crescentMask)"/>
+  <g>
+    <path d="M 320 140 C 262 112, 186 112, 148 130 L 148 296 C 186 278, 262 278, 320 304 Z" fill="#FBF9F5" opacity="0.96"/>
+    <path d="M 320 140 C 378 112, 454 112, 492 130 L 492 296 C 454 278, 378 278, 320 304 Z" fill="#EFEEEA" opacity="0.96"/>
+    <line x1="320" y1="140" x2="320" y2="304" stroke="#C59B27" stroke-width="3"/>
+  </g>
+  <g stroke="#00412F" stroke-width="3" opacity="0.45" stroke-linecap="round">
+    <line x1="172" y1="168" x2="292" y2="168"/>
+    <line x1="172" y1="196" x2="292" y2="196"/>
+    <line x1="172" y1="224" x2="292" y2="224"/>
+    <line x1="172" y1="252" x2="252" y2="252"/>
+    <line x1="348" y1="168" x2="468" y2="168"/>
+    <line x1="348" y1="196" x2="468" y2="196"/>
+    <line x1="348" y1="224" x2="468" y2="224"/>
+    <line x1="348" y1="252" x2="428" y2="252"/>
+  </g>
+  <rect y="318" width="640" height="42" fill="#003828"/>
+  <line x1="0" y1="318" x2="640" y2="318" stroke="#C59B27" stroke-width="2" opacity="0.6"/>
+</svg>

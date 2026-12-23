@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Al Ansar — Centro Islâmico de Porto Alegre</title>
+  <meta name="description" content="Al Ansar Centro Islâmico de POA — horários das orações, versículo do dia, comunidade, Alcorão e árabe gratuito.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Fonts: Cormorant Garamond (display) + Lato (body) + Material Symbols -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            /* Tokens light-* */
+            'light-bg':      '#FBF9F5',
+            'light-surface': '#FFFFFF',
+            'light-muted':   '#F2EFE8',
+            'light-border':  '#E5E0D4',
+            'light-text':    '#1C2B25',
+            'light-muted-text': '#5D6B63',
+            /* Tokens dark-* */
+            'dark-bg':      '#0B1B16',
+            'dark-surface': '#11251E',
+            'dark-muted':   '#173229',
+            'dark-border':  '#204034',
+            'dark-text':    '#F1EFE8',
+            'dark-muted-text': '#9FB4AA',
+            /* Marca */
+            'emerald-deep': '#00412F',
+            'emerald':      '#0E5A43',
+            'emerald-soft': '#1A6E54',
+            'gold':         '#C59B27',
+            'gold-light':   '#FECE57',
+            'mint':         '#8BCFB2',
+          },
+          fontFamily: {
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['Lato', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            card: '0 2px 12px -2px rgba(0, 65, 47, 0.10)',
+            'card-dark': '0 2px 14px -2px rgba(0, 0, 0, 0.45)',
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      font-size: 24px;
+      line-height: 1;
+      user-select: none;
+    }
+    .ms-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    html { scroll-behavior: smooth; }
+    body { text-rendering: optimizeLegibility; }
+    .arabic { font-family: 'Cormorant Garamond', 'Amiri', serif; direction: rtl; }
+    .hero-pattern {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FECE57' stroke-width='1' opacity='0.16'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    .toast-hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
+    .toast-show { opacity: 1; transform: translateY(0); }
+    .toast { transition: opacity .25s ease, transform .25s ease; }
+    .star-btn { color: #C9C2B2; transition: color .15s ease, transform .15s ease; }
+    .star-btn:hover { transform: scale(1.15); }
+    .star-on { color: #FECE57; }
+    .feed-post { transition: opacity .2s ease; }
+  </style>
+</head>
+
+<body class="bg-light-bg text-light-text dark:bg-dark-bg dark:text-dark-text font-sans antialiased">
+
+  <!-- ============ HEADER ============ -->
+  <header class="sticky top-0 z-40 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur border-b border-light-border dark:border-dark-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex items-center justify-between h-16">
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-emerald-deep grid place-items-center">
+            <svg viewBox="0 0 64 64" class="w-6 h-6">
+              <g fill="none" stroke="#FECE57" stroke-width="4">
+                <rect x="20" y="20" width="24" height="24"/>
+                <rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/>
+              </g>
+              <circle cx="32" cy="32" r="4.5" fill="#FECE57"/>
+            </svg>
+          </span>
+          <span class="leading-tight">
+            <span class="block font-display font-bold text-xl tracking-wide">Al Ansar</span>
+            <span class="block text-[11px] uppercase tracking-widest text-light-muted-text dark:text-dark-muted-text">Centro Islâmico • POA</span>
+          </span>
+        </a>
+
+        <!-- Nav desktop -->
+        <nav class="hidden md:flex items-center gap-1 text-sm font-bold">
+          <a href="#" class="px-3 py-2 rounded-full text-emerald dark:text-gold-light">Início</a>
+          <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light">Alcorão</a>
+          <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light">Árabe Gratuito</a>
+          <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light">Favoritos</a>
+        </nav>
+
+        <!-- Ações -->
+        <div class="flex items-center gap-2">
+          <button id="theme-toggle" aria-label="Alternar tema"
+            class="w-10 h-10 rounded-full grid place-items-center text-light-muted-text dark:text-dark-muted-text hover:bg-light-muted dark:hover:bg-dark-muted">
+            <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
+          </button>
+          <a href="#" class="hidden sm:inline-flex items-center gap-2 rounded-full bg-emerald hover:bg-emerald-deep text-white text-sm font-bold px-5 py-2.5 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">person_add</span>
+            Entrar / Criar Conta
+          </a>
+          <button id="menu-toggle" aria-label="Abrir menu"
+            class="md:hidden w-10 h-10 rounded-full grid place-items-center text-light-muted-text dark:text-dark-muted-text hover:bg-light-muted dark:hover:bg-dark-muted">
+            <span class="material-symbols-outlined">menu</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Nav mobile -->
+      <nav id="mobile-menu" class="hidden md:hidden pb-4 flex flex-col gap-1 text-sm font-bold border-t border-light-border dark:border-dark-border pt-3">
+        <a href="#" class="px-3 py-2 rounded-full text-emerald dark:text-gold-light">Início</a>
+        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Alcorão</a>
+        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Árabe Gratuito</a>
+        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Favoritos</a>
+        <a href="#" class="px-3 py-2 rounded-full bg-emerald text-white text-center mt-1">Entrar / Criar Conta</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ============ HERO ============ -->
+  <section class="relative overflow-hidden bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white">
+    <div class="absolute inset-0 hero-pattern opacity-60"></div>
+    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold-light/10 blur-3xl"></div>
+    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-light mb-6">
+        <span class="material-symbols-outlined text-[16px]">mosque</span>
+        Início &nbsp;•&nbsp; Doação
+      </span>
+      <h1 class="font-display font-bold text-4xl sm:text-6xl leading-tight max-w-3xl mx-auto">
+        A sua casa de fé em <span class="text-gold-light">Porto Alegre</span>
+      </h1>
+      <p class="mt-5 max-w-2xl mx-auto text-white/80 text-base sm:text-lg font-light leading-relaxed">
+        No Al Ansar você acompanha as orações do dia, cresce no conhecimento do Alcorão e da língua árabe —
+        e faz parte de uma comunidade unida em fé, irmandade e doação.
+      </p>
+      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
+        <a href="#" class="inline-flex items-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-7 py-3 transition-colors">
+          <span class="material-symbols-outlined text-[20px]">star</span>
+          Criar conta grátis
+        </a>
+        <a href="#doacao" class="inline-flex items-center gap-2 rounded-full border-2 border-white/40 hover:border-gold-light hover:text-gold-light px-7 py-3 font-bold transition-colors">
+          <span class="material-symbols-outlined text-[20px]">volunteer_activism</span>
+          Fazer uma doação
+        </a>
+      </div>
+      <!-- Mini stats -->
+      <div class="mt-12 grid grid-cols-3 gap-3 max-w-xl mx-auto text-center">
+        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">5</div>
+          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">orações diárias</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">114</div>
+          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">suratas</div>
+        </div>
+        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">4</div>
+          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">módulos de árabe</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HORÁRIOS DAS ORAÇÕES ============ -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
+      <div>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl">Horários das Orações</h2>
+        <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Porto Alegre • <span id="today-date">hoje</span></p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald dark:text-gold-light">
+        <span class="material-symbols-outlined text-[18px]">schedule</span>
+        Horários de referência
+      </span>
+    </div>
+
+    <div id="prayer-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+      <!-- Cards gerados via JS -->
+    </div>
+    <p class="mt-4 text-xs text-light-muted-text dark:text-dark-muted-text">
+      * Os horários podem variar conforme o método de cálculo. Confirme com a mesa do centro.
+    </p>
+  </section>
+
+  <!-- ============ VERSÍCULO DO DIA ============ -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden">
+      <div class="grid md:grid-cols-2">
+        <div class="p-8 sm:p-10 bg-gradient-to-br from-emerald-deep to-emerald text-white flex flex-col justify-center">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
+            <span class="material-symbols-outlined text-[18px]">format_quote</span>
+            Versículo do dia
+          </span>
+          <p class="arabic text-3xl sm:text-4xl leading-relaxed text-gold-light">
+            إِنَّ مَعَ الْعُسْرِ يُسْرًا
+          </p>
+          <p class="mt-3 text-white/70 text-sm italic"> trans.: inna ma‘al-‘usri yusrā</p>
+        </div>
+        <div class="p-8 sm:p-10 flex flex-col justify-center">
+          <h3 class="font-display font-bold text-2xl">“Em verdade, com a dificuldade vem a facilidade.”</h3>
+          <p class="mt-3 text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+            Surata Ash-Sharh (Al-Inshirah), capítulo 94, verso 6 — uma promessa de alívio e esperança
+            para quem atravessa dias difíceis.
+          </p>
+          <div class="mt-6 flex items-center gap-3">
+            <span class="h-px flex-1 bg-gold/40"></span>
+            <span class="material-symbols-outlined text-gold">east</span>
+            <span class="h-px flex-1 bg-gold/40"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CARD DO SHEIKH ============ -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row items-center gap-6">
+        <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-28 h-28 rounded-2xl object-cover ring-2 ring-gold/50">
+        <div class="flex-1 text-center sm:text-left">
+          <h3 class="font-display font-bold text-2xl">Sheikh Ahmad</h3>
+          <p class="text-sm font-bold uppercase tracking-wider text-gold">Imam &amp; fundador do centro</p>
+          <p class="mt-2 text-light-muted-text dark:text-dark-muted-text text-sm leading-relaxed max-w-xl">
+            Conduz as orações, as khutbahs de sexta e as aulas de tafsir. Fale com ele diretamente
+            ou entre no grupo da comunidade.
+          </p>
+        </div>
+        <div class="flex flex-col gap-2 w-full sm:w-auto">
+          <a href="https://wa.me/5551999900000" target="_blank" rel="noopener"
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald hover:bg-emerald-deep text-white font-bold px-6 py-2.5 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">chat</span>
+            WhatsApp
+          </a>
+          <a href="https://chat.whatsapp.com/placeholder" target="_blank" rel="noopener"
+            class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-emerald text-emerald dark:text-gold-light dark:border-gold-light hover:bg-emerald hover:text-white dark:hover:bg-gold-light dark:hover:text-emerald-deep font-bold px-6 py-2.5 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">group</span>
+            Grupo da comunidade
+          </a>
+          <button data-copy-pix
+            class="inline-flex items-center justify-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-6 py-2.5 transition-colors">
+            <span class="material-symbols-outlined text-[20px]">payments</span>
+            Copiar Pix do Sheikh
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FEED DA COMUNIDADE ============ -->
+  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
+    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+      <div>
+        <h2 class="font-display font-bold text-3xl sm:text-4xl">Feed da Comunidade</h2>
+        <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Khutbahs, anúncios e lições — filtrável, com curtidas, estrelas e favoritos.</p>
+      </div>
+    </div>
+
+    <!-- Filtros -->
+    <div id="feed-filters" class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Filtros do feed">
+      <button data-filter="all" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-emerald text-white transition-colors">Todos</button>
+      <button data-filter="anuncios" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Anúncios</button>
+      <button data-filter="videos" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Vídeos</button>
+      <button data-filter="licoes" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Lições</button>
+    </div>
+
+    <div id="feed-list" class="grid gap-5">
+
+      <!-- Post 1: vídeo khutbah -->
+      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden" data-category="videos">
+        <div class="grid md:grid-cols-5">
+          <div class="md:col-span-2 relative">
+            <img src="assets/video-khutbah.svg" alt="Salão da mesquita durante a Khutbah de Sexta" class="w-full h-52 md:h-full object-cover">
+            <button class="absolute inset-0 grid place-items-center group" aria-label="Reproduzir vídeo">
+              <span class="w-16 h-16 rounded-full bg-gold-light/90 text-emerald-deep grid place-items-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
+              </span>
+            </button>
+            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold px-2.5 py-1">18:42</span>
+          </div>
+          <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+              <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
+              <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ahmad • sext-feira</span>
+            </div>
+            <h3 class="font-display font-bold text-2xl mt-3">Khutbah de Sexta: a força da união</h3>
+            <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+              “A confiança dos crentes uns nos outros é como de um corpo: se uma parte adoece, o todo sente.”
+              Khutbah completa sobre irmandade e compromisso com a comunidade.
+            </p>
+            <div class="mt-4 flex items-center gap-4 text-xs text-light-muted-text dark:text-dark-muted-text">
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">visibility</span> 1.2k visualizações</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 18 min</span>
+            </div>
+            <!-- Ações -->
+            <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
+              <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="48">
+                <span class="material-symbols-outlined text-[20px]">favorite</span>
+                <span class="like-count">48</span>
+              </button>
+              <div class="stars flex items-center gap-0.5" data-post="p1" aria-label="Avaliação em estrelas">
+                <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+              </div>
+              <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
+                <span class="material-symbols-outlined text-[20px]">bookmark</span>
+                <span class="hidden sm:inline">Salvar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Post 2: vídeo tafsir -->
+      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden" data-category="videos">
+        <div class="grid md:grid-cols-5">
+          <div class="md:col-span-2 relative">
+            <img src="assets/video-alfatiha.svg" alt="Alcorão Sagrado aberto para aula de recitação" class="w-full h-52 md:h-full object-cover">
+            <button class="absolute inset-0 grid place-items-center group" aria-label="Reproduzir vídeo">
+              <span class="w-16 h-16 rounded-full bg-gold-light/90 text-emerald-deep grid place-items-center group-hover:scale-110 transition-transform">
+                <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
+              </span>
+            </button>
+            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold px-2.5 py-1">42:10</span>
+          </div>
+          <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
+            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+              <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
+              <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • domingo</span>
+            </div>
+            <h3 class="font-display font-bold text-2xl mt-3">Tafsir: Surata Al-Fatiha — aula completa</h3>
+            <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+              Explicação verso a verso da abertura do Alcorão, com os benefícios da recitação
+              e como ela sustenta a fé do musulmanno no dia a dia.
+            </p>
+            <div class="mt-4 flex items-center gap-4 text-xs text-light-muted-text dark:text-dark-muted-text">
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">visibility</span> 860 visualizações</span>
+              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 42 min</span>
+            </div>
+            <!-- Ações -->
+            <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
+              <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="35">
+                <span class="material-symbols-outlined text-[20px]">favorite</span>
+                <span class="like-count">35</span>
+              </button>
+              <div class="stars flex items-center gap-0.5" data-post="p2" aria-label="Avaliação em estrelas">
+                <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+                <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+              </div>
+              <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
+                <span class="material-symbols-outlined text-[20px]">bookmark</span>
+                <span class="hidden sm:inline">Salvar</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Post 3: anúncio -->
+      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-7" data-category="anuncios">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          <span class="rounded-full bg-gold-light/20 text-gold px-3 py-1">Anúncio</span>
+          <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Administração • há 2 dias</span>
+        </div>
+        <h3 class="font-display font-bold text-2xl mt-3">Mutabaqah de inverno: inscrições abertas até 28/12</h3>
+        <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+          Concurso interno de recitação e memorização. Categorias adulta e juvenil, com premiação
+          para os três primeiros de cada categoria. Inscrições na secretária do centro ou com o Sheikh.
+        </p>
+        <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
+          <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="22">
+            <span class="material-symbols-outlined text-[20px]">favorite</span>
+            <span class="like-count">22</span>
+          </button>
+          <div class="stars flex items-center gap-0.5" data-post="p3" aria-label="Avaliação em estrelas">
+            <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+          </div>
+          <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
+            <span class="material-symbols-outlined text-[20px]">bookmark</span>
+            <span class="hidden sm:inline">Salvar</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Post 4: lição -->
+      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-7" data-category="licoes">
+        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
+          <span class="rounded-full bg-mint/25 text-emerald-deep dark:text-mint px-3 py-1">Lição</span>
+          <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • há 4 dias</span>
+        </div>
+        <h3 class="font-display font-bold text-2xl mt-3">Árabe Gratuito — Lição 3: letras solares e lunares</h3>
+        <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+          No módulo “Alfabeto &amp; Leitura”, a lição 3 cobre as 14 letras do alfabeto árabe e a diferença
+          entre letras solares e lunares na recitação. Exercícios de pronúncia com áudio incluso.
+        </p>
+        <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
+          <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="31">
+            <span class="material-symbols-outlined text-[20px]">favorite</span>
+            <span class="like-count">31</span>
+          </button>
+          <div class="stars flex items-center gap-0.5" data-post="p4" aria-label="Avaliação em estrelas">
+            <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+            <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+          </div>
+          <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
+            <span class="material-symbols-outlined text-[20px]">bookmark</span>
+            <span class="hidden sm:inline">Salvar</span>
+          </button>
+        </div>
+      </article>
+
+    </div>
+  </section>
+
+  <!-- ============ DOAÇÃO / PIX ============ -->
+  <section id="doacao" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
+    <div class="rounded-3xl bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white overflow-hidden shadow-card dark:shadow-card-dark">
+      <div class="grid md:grid-cols-2">
+        <div class="p-8 sm:p-10">
+          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
+            <span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
+            Doação
+          </span>
+          <h2 class="font-display font-bold text-3xl sm:text-4xl">Apoie o centro</h2>
+          <p class="mt-3 text-white/80 leading-relaxed text-sm sm:text-base">
+            Manter a mesquita aberta, as aulas de árabe gratuito e as ações sociais depende
+            do apoio da comunidade. Cada doação — mesmo simbólica — sustenta o Al Ansar.
+          </p>
+          <ul class="mt-6 space-y-2 text-sm text-white/80">
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> 100% revertido em estrutura e aulas</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> Prestação de contas trimestral</li>
+            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> Pix instantâneo, sem taxa</li>
+          </ul>
+        </div>
+        <div class="p-8 sm:p-10 bg-black/15 flex flex-col justify-center">
+          <div class="rounded-2xl bg-white/10 border border-white/20 p-6">
+            <p class="text-xs font-bold uppercase tracking-widest text-gold-light">Chave Pix (e-mail)</p>
+            <p class="mt-2 font-mono text-lg break-all" id="pix-key">doacoes@alansarpoa.org.br</p>
+            <button data-copy-pix
+              class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-6 py-3 transition-colors">
+              <span class="material-symbols-outlined text-[20px]">content_copy</span>
+              Copiar código Pix
+            </button>
+            <p class="mt-3 text-[11px] text-white/60 text-center">Toque para copiar — cole no app do seu banco.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer class="border-t border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
+      <div>
+        <div class="flex items-center gap-2.5">
+          <span class="w-8 h-8 rounded-lg bg-emerald-deep grid place-items-center">
+            <svg viewBox="0 0 64 64" class="w-5 h-5">
+              <g fill="none" stroke="#FECE57" stroke-width="4">
+                <rect x="20" y="20" width="24" height="24"/>
+                <rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/>
+              </g>
+              <circle cx="32" cy="32" r="4.5" fill="#FECE57"/>
+            </svg>
+          </span>
+          <span class="font-display font-bold text-lg">Al Ansar</span>
+        </div>
+        <p class="mt-3 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
+          Centro Islâmico de Porto Alegre.<br>
+          Fé, conhecimento e irmandade.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-light-muted-text dark:text-dark-muted-text mb-3">Navegação</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Início</a></li>
+          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Alcorão</a></li>
+          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Árabe Gratuito</a></li>
+          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Favoritos</a></li>
+          <li><a href="#doacao" class="hover:text-emerald dark:hover:text-gold-light">Doação</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-light-muted-text dark:text-dark-muted-text mb-3">Contato</h4>
+        <ul class="space-y-2 text-sm text-light-muted-text dark:text-dark-muted-text">
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">location_on</span> Porto Alegre — RS</li>
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp do centro</li>
+          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">mail</span> contato@alansarpoa.org.br</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-light-border dark:border-dark-border py-4 text-center text-xs text-light-muted-text dark:text-dark-muted-text">
+      © 2026 Al Ansar Centro Islâmico de POA — feito com <span class="text-gold">♥</span> para a comunidade.
+    </div>
+  </footer>
+
+  <!-- ============ TOAST ============ -->
+  <div id="toast" class="toast toast-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-deep text-white text-sm font-bold px-6 py-3 shadow-lg flex items-center gap-2">
+    <span class="material-symbols-outlined text-[20px] text-gold-light">check_circle</span>
+    <span id="toast-msg">Mensagem</span>
+  </div>
+
+  <script>
+    // ===== Utilidades =====
+    const $ = (sel, ctx = document) => ctx.querySelector(sel);
+    const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+
+    // ===== Toast =====
+    let toastTimer = null;
+    function toast(msg) {
+      const el = $('#toast');
+      $('#toast-msg').textContent = msg;
+      el.classList.remove('toast-hide');
+      el.classList.add('toast-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('toast-show');
+        el.classList.add('toast-hide');
+      }, 2200);
+    }
+
+    // ===== Tema (light/dark) =====
+    const themeToggle = $('#theme-toggle');
+    const themeIcon = $('#theme-icon');
+    function applyTheme(theme) {
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      themeIcon.textContent = theme === 'dark' ? 'light_mode' : 'dark_mode';
+      localStorage.setItem('alansar-theme', theme);
+    }
+    applyTheme(localStorage.getItem('alansar-theme') || 'light');
+    themeToggle.addEventListener('click', () => {
+      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+
+    // ===== Menu mobile =====
+    $('#menu-toggle').addEventListener('click', () => {
+      $('#mobile-menu').classList.toggle('hidden');
+    });
+
+    // ===== Data de hoje =====
+    const hoje = new Date();
+    $('#today-date').textContent = hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+
+    // ===== Horários das orações =====
+    const ORACOES = [
+      { nome: 'Fajr',    hora: '05:05', icon: 'brightness_3' },
+      { nome: 'Dhuhr',   hora: '12:52', icon: 'wb_sunny' },
+      { nome: 'Asr',     hora: '16:18', icon: 'partly_cloudy_day' },
+      { nome: 'Maghrib', hora: '19:28', icon: 'brightness_2' },
+      { nome: 'Isha',    hora: '20:48', icon: 'nightlight' },
+    ];
+    function emMinutos(hora) {
+      const [h, m] = hora.split(':').map(Number);
+      return h * 60 + m;
+    }
+    function proximaOracao() {
+      const agora = emMinutos(
+        String(hoje.getHours()).padStart(2, '0') + ':' + String(hoje.getMinutes()).padStart(2, '0')
+      );
+      for (const o of ORACOES) if (emMinutos(o.hora) > agora) return o.nome;
+      return ORACOES[0].nome; // após Isha, próxima é Fajr
+    }
+    const proxima = proximaOracao();
+    $('#prayer-grid').innerHTML = ORACOES.map(o => {
+      const isProxima = o.nome === proxima;
+      return `
+        <div class="rounded-2xl border p-5 text-center transition-colors ${
+          isProxima
+            ? 'bg-emerald text-white border-emerald shadow-card dark:shadow-card-dark'
+            : 'bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border'
+        }">
+          <span class="material-symbols-outlined text-[28px] ${isProxima ? 'text-gold-light' : 'text-emerald dark:text-gold-light'}">${o.icon}</span>
+          <div class="mt-2 font-display font-bold text-xl">${o.nome}</div>
+          <div class="mt-1 text-2xl font-bold tabular-nums">${o.hora}</div>
+          ${isProxima ? '<div class="mt-2 inline-block rounded-full bg-gold-light text-emerald-deep text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5">Próxima</div>' : ''}
+        </div>`;
+    }).join('');
+
+    // ===== Copiar Pix =====
+    const PIX_KEY = $('#pix-key').textContent.trim();
+    async function copiarPix() {
+      try {
+        await navigator.clipboard.writeText(PIX_KEY);
+      } catch {
+        // Fallback para navegadores sem Clipboard API (http)
+        const ta = document.createElement('textarea');
+        ta.value = PIX_KEY;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      toast('Chave Pix copiada! 💚');
+    }
+    $$('[data-copy-pix]').forEach(btn => btn.addEventListener('click', copiarPix));
+
+    // ===== Filtros do feed =====
+    const tabs = $$('.feed-tab');
+    const posts = $$('.feed-post');
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => {
+          t.classList.remove('bg-emerald', 'text-white');
+          t.classList.add('bg-light-muted', 'dark:bg-dark-muted', 'text-light-muted-text', 'dark:text-dark-muted-text');
+        });
+        tab.classList.add('bg-emerald', 'text-white');
+        tab.classList.remove('bg-light-muted', 'dark:bg-dark-muted', 'text-light-muted-text', 'dark:text-dark-muted-text');
+        const filtro = tab.dataset.filter;
+        posts.forEach(post => {
+          const mostrar = filtro === 'all' || post.dataset.category === filtro;
+          post.style.display = mostrar ? '' : 'none';
+        });
+      });
+    });
+
+    // ===== Curtir =====
+    $$('.like-btn').forEach(btn => {
+      const icon = $('span', btn);
+      const count = $('.like-count', btn);
+      btn.addEventListener('click', () => {
+        const liked = btn.classList.toggle('liked');
+        const n = parseInt(count.textContent, 10);
+        count.textContent = liked ? n + 1 : n - 1;
+        icon.classList.toggle('ms-filled', liked);
+        btn.classList.toggle('text-emerald', liked);
+        btn.classList.toggle('dark:text-gold-light', liked);
+        toast(liked ? 'Curtido! 👍' : 'Curtida removida');
+      });
+    });
+
+    // ===== Estrelas (avaliação) =====
+    $$('.stars').forEach(wrap => {
+      const postId = wrap.dataset.post;
+      const stars = $$('.star-btn', wrap);
+      const saved = localStorage.getItem('alansar-rating-' + postId);
+      function pintar(n) {
+        stars.forEach((s, i) => s.classList.toggle('star-on', i < n));
+      }
+      if (saved) pintar(parseInt(saved, 10));
+      stars.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          const valor = i + 1;
+          pintar(valor);
+          localStorage.setItem('alansar-rating-' + postId, valor);
+          toast(`Avaliação registrada: ${valor} ${valor === 1 ? 'estrela' : 'estrelas'} ⭐`);
+        });
+      });
+    });
+
+    // ===== Favoritos =====
+    $$('.fav-btn').forEach(btn => {
+      const icon = $('span', btn);
+      btn.addEventListener('click', () => {
+        const saved = btn.classList.toggle('saved');
+        icon.classList.toggle('ms-filled', saved);
+        btn.classList.toggle('text-gold', saved);
+        toast(saved ? 'Salvo nos favoritos 🔖' : 'Removido dos favoritos');
+      });
+    });
+  </script>
+</body>
+</html>
