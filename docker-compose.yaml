@@ -6,3 +6,28 @@ services:
     restart: unless-stopped
     ports:
       - "8083:80"
+    networks:
+      - alansar-net
+      - coolify
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_HOST: "${DB_HOST}"
+      DB_PORT: "5432"
+      DB_NAME: "${DB_NAME}"
+      DB_USER: "${DB_USER}"
+      DB_PASSWORD: "${DB_PASSWORD}"
+      JWT_SECRET: "${JWT_SECRET}"
+    networks:
+      - alansar-net
+      - coolify
+
+networks:
+  alansar-net:
+    driver: bridge
+  coolify:
+    external: true
