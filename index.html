@@ -7,10 +7,10 @@
   <meta name="description" content="Al Ansar Centro Islâmico de POA — horários das orações, versículo do dia, comunidade, Alcorão e árabe gratuito.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-  <!-- Fonts: Cormorant Garamond (display) + Lato (body) + Material Symbols -->
+  <!-- Fonts: Cormorant Garamond (display) + Lato (body) + Source Code Pro (mono) + Material Symbols -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
 
   <script src="https://cdn.tailwindcss.com"></script>
@@ -20,35 +20,42 @@
       theme: {
         extend: {
           colors: {
-            /* Tokens light-* */
-            'light-bg':      '#FBF9F5',
-            'light-surface': '#FFFFFF',
-            'light-muted':   '#F2EFE8',
-            'light-border':  '#E5E0D4',
-            'light-text':    '#1C2B25',
-            'light-muted-text': '#5D6B63',
-            /* Tokens dark-* */
-            'dark-bg':      '#0B1B16',
-            'dark-surface': '#11251E',
-            'dark-muted':   '#173229',
-            'dark-border':  '#204034',
-            'dark-text':    '#F1EFE8',
-            'dark-muted-text': '#9FB4AA',
+            /* Tokens M3 light — al_ansar_design_system.md */
+            'light-bg':      '#FBF9F5', /* background / surface */
+            'light-surface': '#FFFFFF', /* surface-container-lowest (cards) */
+            'light-muted':   '#F5F3EF', /* surface-container-low */
+            'light-border':  '#BFC9C2', /* outline-variant */
+            'light-text':    '#1B1C1A', /* on-surface */
+            'light-muted-text': '#3F4944', /* on-surface-variant */
+            /* Tokens M3 dark */
+            'dark-bg':      '#131412', /* background / surface */
+            'dark-surface': '#1B1C1A', /* surface-container-low (cards) */
+            'dark-muted':   '#1F201E', /* surface-container */
+            'dark-border':  '#3F4944', /* outline-variant */
+            'dark-text':    '#E4E2DE', /* on-surface */
+            'dark-muted-text': '#BFC9C2', /* on-surface-variant */
             /* Marca */
-            'emerald-deep': '#00412F',
-            'emerald':      '#0E5A43',
+            'emerald-deep': '#00412F', /* primary */
+            'emerald':      '#0E5A43', /* primary-container */
             'emerald-soft': '#1A6E54',
-            'gold':         '#C59B27',
-            'gold-light':   '#FECE57',
-            'mint':         '#8BCFB2',
+            'gold':         '#C59B27', /* accent */
+            'gold-light':   '#FECE57', /* secondary-container */
+            'gold-deep':    '#735700', /* on-secondary-container */
+            'mint':         '#8BCFB2', /* on-primary-container */
           },
           fontFamily: {
             display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
             sans: ['Lato', 'system-ui', 'sans-serif'],
+            mono: ['"Source Code Pro"', 'ui-monospace', 'monospace'],
           },
-          boxShadow: {
-            card: '0 2px 12px -2px rgba(0, 65, 47, 0.10)',
-            'card-dark': '0 2px 14px -2px rgba(0, 0, 0, 0.45)',
+          /* Shapes DS: sm 8 / DEFAULT 12 / md 16 / lg 20 / xl 24 / full 9999 */
+          borderRadius: {
+            sm: '8px',
+            DEFAULT: '12px',
+            md: '16px',
+            lg: '20px',
+            xl: '24px',
+            full: '9999px',
           },
         }
       }
@@ -68,15 +75,34 @@
     .hero-pattern {
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FECE57' stroke-width='1' opacity='0.16'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E");
     }
-    .toast-hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
+
+    /* ===== Tipografia DS (al_ansar_design_system.md) ===== */
+    .text-display-lg { font-size: 32px; line-height: 38px; letter-spacing: -0.25px; font-weight: 700; }
+    .text-headline-lg { font-size: 28px; line-height: 34px; letter-spacing: 0; font-weight: 600; }
+    .text-headline-md { font-size: 26px; line-height: 32px; letter-spacing: 0; font-weight: 600; }
+    .text-body-lg { font-size: 17px; line-height: 26px; letter-spacing: 0; font-weight: 400; }
+    @media (min-width: 640px) {
+      .text-display-lg { font-size: 48px; line-height: 54px; letter-spacing: -0.5px; }
+      .text-headline-lg { font-size: 36px; line-height: 42px; letter-spacing: -0.25px; }
+    }
+
+    /* ===== Motion DS =====
+       state-change 120ms ease-out · surface-enter 240ms cubic-bezier(0.2,0,0,1) · surface-exit 150ms cubic-bezier(0.3,0,1,1) */
+    body .transition-colors,
+    body .transition-transform { transition-duration: 120ms; transition-timing-function: ease-out; }
+    .toast { transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1), transform 240ms cubic-bezier(0.2, 0, 0, 1); }
+    .toast.toast-hide { transition-duration: 150ms; transition-timing-function: cubic-bezier(0.3, 0, 1, 1); }
     .toast-show { opacity: 1; transform: translateY(0); }
-    .toast { transition: opacity .25s ease, transform .25s ease; }
-    .star-btn { color: #C9C2B2; transition: color .15s ease, transform .15s ease; }
+    .toast-hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
+    .star-btn { color: #C9C2B2; transition: color 120ms ease-out, transform 120ms ease-out; }
     .star-btn:hover { transform: scale(1.15); }
     .star-on { color: #FECE57; }
-    .feed-post { transition: opacity .2s ease; }
+    .feed-post { transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1); }
+
     /* Cormorant Garamond usa dígitos old-style por padrão; stats precisam de algarismos corriqueiros (lining) */
     .stat-num { font-variant-numeric: lining-nums tabular-nums; }
+    /* Source Code Pro: tabular-nums sempre (DS: horários, durações e valores) */
+    .font-mono { font-variant-numeric: tabular-nums; }
   </style>
 </head>
 
@@ -151,10 +177,10 @@
         <span class="material-symbols-outlined text-[16px]">mosque</span>
         Início &nbsp;•&nbsp; Doação
       </span>
-      <h1 class="font-display font-bold text-4xl sm:text-6xl leading-tight max-w-3xl mx-auto">
+      <h1 class="font-display text-display-lg max-w-3xl mx-auto">
         A sua casa de fé em <span class="text-gold-light">Porto Alegre</span>
       </h1>
-      <p class="mt-5 max-w-2xl mx-auto text-white/80 text-base sm:text-lg font-light leading-relaxed">
+      <p class="mt-5 max-w-2xl mx-auto text-white/80 text-body-lg leading-relaxed">
         No Al Ansar você acompanha as orações do dia, cresce no conhecimento do Alcorão e da língua árabe —
         e faz parte de uma comunidade unida em fé, irmandade e doação.
       </p>
@@ -170,15 +196,15 @@
       </div>
       <!-- Mini stats -->
       <div class="mt-12 grid grid-cols-3 gap-3 max-w-xl mx-auto text-center">
-        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
           <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">5</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">orações diárias</div>
         </div>
-        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
           <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">114</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">suratas</div>
         </div>
-        <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
+        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
           <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">4</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">módulos de árabe</div>
         </div>
@@ -190,7 +216,7 @@
   <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
       <div>
-        <h2 class="font-display font-bold text-3xl sm:text-4xl">Horários das Orações</h2>
+        <h2 class="font-display text-headline-lg">Horários das Orações</h2>
         <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Porto Alegre • <span id="today-date">hoje</span></p>
       </div>
       <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald dark:text-gold-light">
@@ -209,7 +235,7 @@
 
   <!-- ============ VERSÍCULO DO DIA ============ -->
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden">
+    <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden">
       <div class="grid md:grid-cols-2">
         <div class="p-8 sm:p-10 bg-gradient-to-br from-emerald-deep to-emerald text-white flex flex-col justify-center">
           <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
@@ -222,7 +248,7 @@
           <p class="mt-3 text-white/70 text-sm italic"> trans.: inna ma‘al-‘usri yusrā</p>
         </div>
         <div class="p-8 sm:p-10 flex flex-col justify-center">
-          <h3 class="font-display font-bold text-2xl">“Em verdade, com a dificuldade vem a facilidade.”</h3>
+          <h3 class="font-display text-headline-md">“Em verdade, com a dificuldade vem a facilidade.”</h3>
           <p class="mt-3 text-light-muted-text dark:text-dark-muted-text leading-relaxed">
             Surata Ash-Sharh (Al-Inshirah), capítulo 94, verso 6 — uma promessa de alívio e esperança
             para quem atravessa dias difíceis.
@@ -239,11 +265,11 @@
 
   <!-- ============ CARD DO SHEIKH ============ -->
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-8">
+    <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-8">
       <div class="flex flex-col sm:flex-row items-center gap-6">
-        <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-28 h-28 rounded-2xl object-cover ring-2 ring-gold/50">
+        <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-28 h-28 rounded object-cover ring-2 ring-gold/50">
         <div class="flex-1 text-center sm:text-left">
-          <h3 class="font-display font-bold text-2xl">Sheikh Ahmad</h3>
+          <h3 class="font-display text-headline-md">Sheikh Ahmad</h3>
           <p class="text-sm font-bold uppercase tracking-wider text-gold">Imam &amp; fundador do centro</p>
           <p class="mt-2 text-light-muted-text dark:text-dark-muted-text text-sm leading-relaxed max-w-xl">
             Conduz as orações, as khutbahs de sexta e as aulas de tafsir. Fale com ele diretamente
@@ -275,7 +301,7 @@
   <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
     <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
       <div>
-        <h2 class="font-display font-bold text-3xl sm:text-4xl">Feed da Comunidade</h2>
+        <h2 class="font-display text-headline-lg">Feed da Comunidade</h2>
         <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Khutbahs, anúncios e lições — filtrável, com curtidas, estrelas e favoritos.</p>
       </div>
     </div>
@@ -291,7 +317,7 @@
     <div id="feed-list" class="grid gap-5">
 
       <!-- Post 1: vídeo khutbah -->
-      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden" data-category="videos">
+      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden" data-category="videos">
         <div class="grid md:grid-cols-5">
           <div class="md:col-span-2 relative">
             <img src="assets/video-khutbah.svg" alt="Salão da mesquita durante a Khutbah de Sexta" class="w-full h-52 md:h-full object-cover">
@@ -300,14 +326,14 @@
                 <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
               </span>
             </button>
-            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold px-2.5 py-1">18:42</span>
+            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold font-mono px-2.5 py-1">18:42</span>
           </div>
           <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
               <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
               <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ahmad • sext-feira</span>
             </div>
-            <h3 class="font-display font-bold text-2xl mt-3">Khutbah de Sexta: a força da união</h3>
+            <h3 class="font-display text-headline-md mt-3">Khutbah de Sexta: a força da união</h3>
             <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
               “A confiança dos crentes uns nos outros é como de um corpo: se uma parte adoece, o todo sente.”
               Khutbah completa sobre irmandade e compromisso com a comunidade.
@@ -339,7 +365,7 @@
       </article>
 
       <!-- Post 2: vídeo tafsir -->
-      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark overflow-hidden" data-category="videos">
+      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden" data-category="videos">
         <div class="grid md:grid-cols-5">
           <div class="md:col-span-2 relative">
             <img src="assets/video-alfatiha.svg" alt="Alcorão Sagrado aberto para aula de recitação" class="w-full h-52 md:h-full object-cover">
@@ -348,14 +374,14 @@
                 <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
               </span>
             </button>
-            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold px-2.5 py-1">42:10</span>
+            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold font-mono px-2.5 py-1">42:10</span>
           </div>
           <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
             <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
               <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
               <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • domingo</span>
             </div>
-            <h3 class="font-display font-bold text-2xl mt-3">Tafsir: Surata Al-Fatiha — aula completa</h3>
+            <h3 class="font-display text-headline-md mt-3">Tafsir: Surata Al-Fatiha — aula completa</h3>
             <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
               Explicação verso a verso da abertura do Alcorão, com os benefícios da recitação
               e como ela sustenta a fé do musulmanno no dia a dia.
@@ -387,12 +413,12 @@
       </article>
 
       <!-- Post 3: anúncio -->
-      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-7" data-category="anuncios">
+      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-7" data-category="anuncios">
         <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
           <span class="rounded-full bg-gold-light/20 text-gold px-3 py-1">Anúncio</span>
           <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Administração • há 2 dias</span>
         </div>
-        <h3 class="font-display font-bold text-2xl mt-3">Mutabaqah de inverno: inscrições abertas até 28/12</h3>
+        <h3 class="font-display text-headline-md mt-3">Mutabaqah de inverno: inscrições abertas até 28/12</h3>
         <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
           Concurso interno de recitação e memorização. Categorias adulta e juvenil, com premiação
           para os três primeiros de cada categoria. Inscrições na secretária do centro ou com o Sheikh.
@@ -417,12 +443,12 @@
       </article>
 
       <!-- Post 4: lição -->
-      <article class="feed-post rounded-3xl bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border shadow-card dark:shadow-card-dark p-6 sm:p-7" data-category="licoes">
+      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-7" data-category="licoes">
         <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
           <span class="rounded-full bg-mint/25 text-emerald-deep dark:text-mint px-3 py-1">Lição</span>
           <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • há 4 dias</span>
         </div>
-        <h3 class="font-display font-bold text-2xl mt-3">Árabe Gratuito — Lição 3: letras solares e lunares</h3>
+        <h3 class="font-display text-headline-md mt-3">Árabe Gratuito — Lição 3: letras solares e lunares</h3>
         <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
           No módulo “Alfabeto &amp; Leitura”, a lição 3 cobre as 14 letras do alfabeto árabe e a diferença
           entre letras solares e lunares na recitação. Exercícios de pronúncia com áudio incluso.
@@ -451,14 +477,14 @@
 
   <!-- ============ DOAÇÃO / PIX ============ -->
   <section id="doacao" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-    <div class="rounded-3xl bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white overflow-hidden shadow-card dark:shadow-card-dark">
+    <div class="rounded-lg bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white overflow-hidden">
       <div class="grid md:grid-cols-2">
         <div class="p-8 sm:p-10">
           <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
             <span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
             Doação
           </span>
-          <h2 class="font-display font-bold text-3xl sm:text-4xl">Apoie o centro</h2>
+          <h2 class="font-display text-headline-lg">Apoie o centro</h2>
           <p class="mt-3 text-white/80 leading-relaxed text-sm sm:text-base">
             Manter a mesquita aberta, as aulas de árabe gratuito e as ações sociais depende
             do apoio da comunidade. Cada doação — mesmo simbólica — sustenta o Al Ansar.
@@ -470,7 +496,7 @@
           </ul>
         </div>
         <div class="p-8 sm:p-10 bg-black/15 flex flex-col justify-center">
-          <div class="rounded-2xl bg-white/10 border border-white/20 p-6">
+          <div class="rounded-md bg-white/10 border border-white/20 p-6">
             <p class="text-xs font-bold uppercase tracking-widest text-gold-light">Chave Pix (e-mail)</p>
             <p class="mt-2 font-mono text-base sm:text-lg break-all" id="pix-key">doacoes@alansarpoa.org.br</p>
             <button data-copy-pix
@@ -531,7 +557,7 @@
   </footer>
 
   <!-- ============ TOAST ============ -->
-  <div id="toast" class="toast toast-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-deep text-white text-sm font-bold px-6 py-3 shadow-lg flex items-center gap-2">
+  <div id="toast" class="toast toast-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-deep text-white text-sm font-bold px-6 py-3 flex items-center gap-2">
     <span class="material-symbols-outlined text-[20px] text-gold-light">check_circle</span>
     <span id="toast-msg">Mensagem</span>
   </div>
@@ -598,14 +624,14 @@
     $('#prayer-grid').innerHTML = ORACOES.map(o => {
       const isProxima = o.nome === proxima;
       return `
-        <div class="rounded-2xl border p-5 text-center transition-colors ${
+        <div class="rounded-lg border p-5 text-center transition-colors ${
           isProxima
-            ? 'bg-emerald text-white border-emerald shadow-card dark:shadow-card-dark'
+            ? 'bg-emerald text-white border-emerald'
             : 'bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border'
         }">
           <span class="material-symbols-outlined text-[28px] ${isProxima ? 'text-gold-light' : 'text-emerald dark:text-gold-light'}">${o.icon}</span>
           <div class="mt-2 font-display font-bold text-xl">${o.nome}</div>
-          <div class="mt-1 text-2xl font-bold tabular-nums">${o.hora}</div>
+          <div class="mt-1 font-mono text-2xl font-semibold">${o.hora}</div>
           ${isProxima ? '<div class="mt-2 inline-block rounded-full bg-gold-light text-emerald-deep text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5">Próxima</div>' : ''}
         </div>`;
     }).join('');
