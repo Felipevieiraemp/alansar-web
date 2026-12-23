@@ -190,6 +190,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </h1>
             </div>
 
+            <!-- Comemorações Islâmicas (calendário Hijri) -->
+            <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</h2>
+                <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
+              </div>
+              <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
+              <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
+            </div>
+
             <!-- 5 Daily Prayer Times -->
             <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
               <div class="flex items-center justify-between gap-gutter-sm">
@@ -607,6 +617,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <h1 data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface text-balance">
           Centro Islâmico Al Ansar
         </h1>
+
+        <!-- Comemorações Islâmicas (calendário Hijri) -->
+        <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-sm">
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</h2>
+            <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
+          </div>
+          <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
+          <ol class="commem-list flex flex-col gap-gutter-xs"></ol>
+        </div>
 
         <!-- 5 Daily Prayer Times -->
         <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-sm">
@@ -1114,6 +1134,88 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Hook para testes automatizados (determinismo por data)
       window.__alansarVerse = { apply: applyVerse, applyAt: applyVerse, indexForDate: indexForDate, poolSize: POOL.length };
+    })();
+  </script>
+
+  <script>
+    // Comemorações Islâmicas: calendário Hijri (Umm al-Qura via Intl) no fuso de Porto Alegre.
+    // Lista os próximos 6 eventos principais com a data gregoriana e a data Hijri (dia + mês).
+    (function () {
+      var TZ = 'America/Sao_Paulo';
+      var MESES_HI = ['Muharram', 'Safar', 'Rabi I', 'Rabi II', 'Jumada I', 'Jumada II', 'Rajab', "Sha'ban", 'Ramadã', 'Shawwal', "Dhul-Qa'da", 'Dhul-Hijja'];
+      var EVENTOS = [
+        { m: 1, d: 1, nome: 'Ano Novo Islâmico' },
+        { m: 1, d: 10, nome: 'Dia de Ashura' },
+        { m: 3, d: 12, nome: 'Mawlid — Nascimento do Profeta' },
+        { m: 7, d: 27, nome: "Isra e Mi'raj" },
+        { m: 9, d: 1, nome: 'Início do Ramadã' },
+        { m: 9, d: 27, nome: 'Laylat al-Qadr' },
+        { m: 10, d: 1, nome: 'Eid al-Fitr' },
+        { m: 12, d: 9, nome: 'Dia de Arafah' },
+        { m: 12, d: 10, nome: 'Eid al-Adha' }
+      ];
+
+      var fmtHi = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: TZ });
+      var fmtGreg = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: TZ });
+
+      function hijriOf(date) {
+        var parts = fmtHi.formatToParts(date);
+        var num = function (t) {
+          var p = parts.filter(function (x) { return x.type === t; })[0];
+          return p ? parseInt(p.value, 10) : NaN;
+        };
+        return { y: num('year'), m: num('month'), d: num('day') };
+      }
+
+      function startOfTodayUtc() {
+        var ymd = new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date());
+        var p = ymd.split('-').map(Number);
+        return Date.UTC(p[0], p[1] - 1, p[2], 12); // meio-dia UTC = 09h em POA, mesmo dia civil
+      }
+
+      function upcoming(limit) {
+        var out = [], seen = {}, cursor = startOfTodayUtc();
+        for (var i = 0; i < 400 && out.length < (limit || 6); i++) {
+          var h = hijriOf(new Date(cursor));
+          for (var j = 0; j < EVENTOS.length; j++) {
+            var ev = EVENTOS[j];
+            if (ev.m === h.m && ev.d === h.d) {
+              var key = ev.m + '-' + ev.d + '-' + h.y;
+              if (!seen[key]) {
+                seen[key] = true;
+                out.push({ nome: ev.nome, greg: fmtGreg.format(new Date(cursor)), hi: h.d + ' ' + MESES_HI[h.m - 1] + ' ' + h.y });
+              }
+            }
+          }
+          cursor += 86400000;
+        }
+        return out;
+      }
+
+      function render() {
+        var h = hijriOf(new Date(startOfTodayUtc()));
+        var yearTxt = h.y + ' AH';
+        var todayTxt = 'Hoje: ' + h.d + ' de ' + MESES_HI[h.m - 1] + ' de ' + h.y;
+        var items = upcoming(6).map(function (e) {
+          return '<li class="flex items-center justify-between gap-gutter-sm py-1.5 border-b border-light-outline-variant last:border-b-0">' +
+            '<span class="flex flex-col min-w-0">' +
+            '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">' + e.nome + '</span>' +
+            '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">' + e.hi + '</span>' +
+            '</span>' +
+            '<span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-primary tabular-nums whitespace-nowrap">' + e.greg + '</span>' +
+            '</li>';
+        }).join('');
+        document.querySelectorAll('.hijri-year').forEach(function (el) { el.textContent = yearTxt; });
+        document.querySelectorAll('.hijri-today').forEach(function (el) { el.textContent = todayTxt; });
+        document.querySelectorAll('.commem-list').forEach(function (el) { el.innerHTML = items; });
+      }
+
+      render();
+      setInterval(render, 60000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+
+      // Hook para testes automatizados (datas Hijri e próximos eventos)
+      window.__alansarCommem = { render: render, upcoming: upcoming, todayHijri: function () { return hijriOf(new Date(startOfTodayUtc())); } };
     })();
   </script>
 
