@@ -1,724 +1,664 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
+<!DOCTYPE html><html lang="pt-BR"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Al Ansar — Centro Islâmico de Porto Alegre</title>
-  <meta name="description" content="Al Ansar Centro Islâmico de POA — horários das orações, versículo do dia, comunidade, Alcorão e árabe gratuito.">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-
-  <!-- Fonts: Cormorant Garamond (display) + Lato (body) + Source Code Pro (mono) + Material Symbols -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Lato:ital,wght@0,300;0,400;0,700;0,900;1,400&family=Source+Code+Pro:wght@400;500;600&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
-
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            /* Tokens M3 light — al_ansar_design_system.md */
-            'light-bg':      '#FBF9F5', /* background / surface */
-            'light-surface': '#FFFFFF', /* surface-container-lowest (cards) */
-            'light-muted':   '#F5F3EF', /* surface-container-low */
-            'light-border':  '#BFC9C2', /* outline-variant */
-            'light-text':    '#1B1C1A', /* on-surface */
-            'light-muted-text': '#3F4944', /* on-surface-variant */
-            /* Tokens M3 dark */
-            'dark-bg':      '#131412', /* background / surface */
-            'dark-surface': '#1B1C1A', /* surface-container-low (cards) */
-            'dark-muted':   '#1F201E', /* surface-container */
-            'dark-border':  '#3F4944', /* outline-variant */
-            'dark-text':    '#E4E2DE', /* on-surface */
-            'dark-muted-text': '#BFC9C2', /* on-surface-variant */
-            /* Marca */
-            'emerald-deep': '#00412F', /* primary */
-            'emerald':      '#0E5A43', /* primary-container */
-            'emerald-soft': '#1A6E54',
-            'gold':         '#C59B27', /* accent */
-            'gold-light':   '#FECE57', /* secondary-container */
-            'gold-deep':    '#735700', /* on-secondary-container */
-            'mint':         '#8BCFB2', /* on-primary-container */
-          },
-          fontFamily: {
-            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
-            sans: ['Lato', 'system-ui', 'sans-serif'],
-            mono: ['"Source Code Pro"', 'ui-monospace', 'monospace'],
-          },
-          /* Shapes DS: sm 8 / DEFAULT 12 / md 16 / lg 20 / xl 24 / full 9999 */
-          borderRadius: {
-            sm: '8px',
-            DEFAULT: '12px',
-            md: '16px',
-            lg: '20px',
-            xl: '24px',
-            full: '9999px',
-          },
-        }
-      }
-    }
-  </script>
-  <style>
-    .material-symbols-outlined {
-      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
-      font-size: 24px;
-      line-height: 1;
-      user-select: none;
-    }
-    .ms-filled { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
-    html { scroll-behavior: smooth; }
-    body { text-rendering: optimizeLegibility; }
-    .arabic { font-family: 'Cormorant Garamond', 'Amiri', serif; direction: rtl; }
-    .hero-pattern {
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23FECE57' stroke-width='1' opacity='0.16'%3E%3Crect x='18' y='18' width='36' height='36'/%3E%3Crect x='18' y='18' width='36' height='36' transform='rotate(45 36 36)'/%3E%3Ccircle cx='36' cy='36' r='4'/%3E%3C/g%3E%3C/svg%3E");
-    }
-
-    /* ===== Tipografia DS (al_ansar_design_system.md) ===== */
-    .text-display-lg { font-size: 32px; line-height: 38px; letter-spacing: -0.25px; font-weight: 700; }
-    .text-headline-lg { font-size: 28px; line-height: 34px; letter-spacing: 0; font-weight: 600; }
-    .text-headline-md { font-size: 26px; line-height: 32px; letter-spacing: 0; font-weight: 600; }
-    .text-body-lg { font-size: 17px; line-height: 26px; letter-spacing: 0; font-weight: 400; }
-    @media (min-width: 640px) {
-      .text-display-lg { font-size: 48px; line-height: 54px; letter-spacing: -0.5px; }
-      .text-headline-lg { font-size: 36px; line-height: 42px; letter-spacing: -0.25px; }
-    }
-
-    /* ===== Motion DS =====
-       state-change 120ms ease-out · surface-enter 240ms cubic-bezier(0.2,0,0,1) · surface-exit 150ms cubic-bezier(0.3,0,1,1) */
-    body .transition-colors,
-    body .transition-transform { transition-duration: 120ms; transition-timing-function: ease-out; }
-    .toast { transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1), transform 240ms cubic-bezier(0.2, 0, 0, 1); }
-    .toast.toast-hide { transition-duration: 150ms; transition-timing-function: cubic-bezier(0.3, 0, 1, 1); }
-    .toast-show { opacity: 1; transform: translateY(0); }
-    .toast-hide { opacity: 0; transform: translateY(12px); pointer-events: none; }
-    .star-btn { color: #C9C2B2; transition: color 120ms ease-out, transform 120ms ease-out; }
-    .star-btn:hover { transform: scale(1.15); }
-    .star-on { color: #FECE57; }
-    .feed-post { transition: opacity 240ms cubic-bezier(0.2, 0, 0, 1); }
-
-    /* Cormorant Garamond usa dígitos old-style por padrão; stats precisam de algarismos corriqueiros (lining) */
-    .stat-num { font-variant-numeric: lining-nums tabular-nums; }
-    /* Source Code Pro: tabular-nums sempre (DS: horários, durações e valores) */
-    .font-mono { font-variant-numeric: tabular-nums; }
-  </style>
+  <title>Início &amp; Doação — Al Ansar • Centro Islâmico de Porto Alegre</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#C59B27',
+        'success': '#1B6B46',
+        'light-primary': '#00412F',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0E5A43',
+        'light-on-primary-container': '#8BCFB2',
+        'light-secondary': '#775A00',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FECE57',
+        'light-on-secondary-container': '#735700',
+        'light-tertiary': '#5F2722',
+        'light-on-tertiary': '#FFFFFF',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-background': '#FBF9F5',
+        'light-on-background': '#1B1C1A',
+        'light-surface': '#FBF9F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F3EF',
+        'light-surface-container': '#EFEEEA',
+        'light-surface-container-high': '#EAE8E4',
+        'light-on-surface': '#1B1C1A',
+        'light-surface-variant': '#DBE5DE',
+        'light-on-surface-variant': '#3F4944',
+        'light-outline': '#6F7974',
+        'light-outline-variant': '#BFC9C2',
+        'dark-primary': '#90D5B7',
+        'dark-on-primary': '#003828',
+        'dark-primary-container': '#0E5A43',
+        'dark-on-primary-container': '#8BCFB2',
+        'dark-secondary': '#EEC14B',
+        'dark-on-secondary': '#3E2E00',
+        'dark-secondary-container': '#B38B14',
+        'dark-on-secondary-container': '#251A00',
+        'dark-tertiary': '#FFB4AB',
+        'dark-on-tertiary': '#551F1B',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-background': '#131412',
+        'dark-on-background': '#E4E2DE',
+        'dark-surface': '#131412',
+        'dark-surface-container-lowest': '#0E0E0C',
+        'dark-surface-container-low': '#1B1C1A',
+        'dark-surface-container': '#1F201E',
+        'dark-surface-container-high': '#2A2A28',
+        'dark-on-surface': '#E4E2DE',
+        'dark-surface-variant': '#3F4944',
+        'dark-on-surface-variant': '#BFC9C2',
+        'dark-outline': '#89938D',
+        'dark-outline-variant': '#3F4944',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '600' }],
+        'headline-md': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['17px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col bg-light-surface" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
-<body class="bg-light-bg text-light-text dark:bg-dark-bg dark:text-dark-text font-sans antialiased">
-
-  <!-- ============ HEADER ============ -->
-  <header class="sticky top-0 z-40 bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur border-b border-light-border dark:border-dark-border">
-    <div class="w-full px-4 sm:px-6 lg:px-14">
-      <div class="flex items-center justify-between h-20 lg:h-24 gap-4">
-        <!-- Logo -->
-        <a href="#" class="flex items-center gap-3.5 shrink-0">
-          <span class="w-12 h-12 lg:w-14 lg:h-14 rounded-2xl bg-emerald-deep grid place-items-center">
-            <svg viewBox="0 0 64 64" class="w-7 h-7 lg:w-8 lg:h-8">
-              <g fill="none" stroke="#FECE57" stroke-width="4">
-                <rect x="20" y="20" width="24" height="24"/>
-                <rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/>
-              </g>
-              <circle cx="32" cy="32" r="4.5" fill="#FECE57"/>
-            </svg>
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
+      <div class="max-w-7xl mx-auto px-page-margin h-20 flex items-center justify-between gap-gutter-lg">
+        <a href="#inicio" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary rounded-sm">
+          <span class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">mosque</span>
           </span>
-          <span class="leading-tight">
-            <span class="block font-display font-bold text-2xl lg:text-3xl tracking-wide">Al Ansar</span>
-            <span class="block text-[10px] lg:text-[11px] uppercase tracking-[0.22em] text-light-muted-text dark:text-dark-muted-text">Centro Islâmico</span>
+          <span class="flex flex-col">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md leading-none text-light-on-surface">Al Ansar</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Centro Islâmico de Porto Alegre</span>
           </span>
         </a>
 
-        <!-- Nav desktop -->
-        <nav class="hidden md:flex items-center gap-1 font-display text-lg lg:text-xl font-medium text-light-text dark:text-dark-text">
-          <a href="#" class="px-3 py-2 rounded-full hover:text-emerald dark:hover:text-gold-light transition-colors">Início</a>
-          <a href="#" class="px-3 py-2 rounded-full hover:text-emerald dark:hover:text-gold-light transition-colors">Alcorão</a>
-          <a href="#" class="px-3 py-2 rounded-full hover:text-emerald dark:hover:text-gold-light transition-colors">Árabe</a>
-          <a href="#" class="px-3 py-2 rounded-full hover:text-emerald dark:hover:text-gold-light transition-colors">Favoritos</a>
-          <a href="#" class="px-3 py-2 rounded-full hover:text-emerald dark:hover:text-gold-light transition-colors">Painel</a>
+        <nav aria-label="Navegação principal" class="flex items-center gap-gutter-sm">
+          <a href="#inicio" aria-current="page" class="px-4 py-2 rounded-full bg-light-surface-variant text-light-primary font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Início &amp; Doar</span>
+          </a>
+          <a href="#alcorao" class="px-4 py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Alcorão</span>
+          </a>
+          <a href="#arabe" class="px-4 py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Árabe Gratuito</span>
+          </a>
+          <a href="#favoritos" class="px-4 py-2 rounded-full text-light-on-surface-variant hover:bg-light-surface-container-low hover:text-light-on-surface font-label text-label-lg transition-colors duration-state-change">
+            <span data-design-text-token="label-lg">Favoritos</span>
+          </a>
         </nav>
 
-        <!-- Ações -->
-        <div class="flex items-center gap-2.5 shrink-0">
-          <button id="theme-toggle" aria-label="Alternar tema"
-            class="w-10 h-10 rounded-full grid place-items-center text-light-muted-text dark:text-dark-muted-text hover:bg-light-muted dark:hover:bg-dark-muted transition-colors">
-            <span id="theme-icon" class="material-symbols-outlined text-[22px] lg:text-2xl">contrast</span>
+        <div class="flex items-center gap-gutter-sm">
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg">Entrar</span>
           </button>
-          <a href="#" class="hidden sm:inline-flex items-center rounded-full border border-light-border dark:border-dark-border px-5 py-2.5 font-display font-bold text-base lg:text-lg text-light-text dark:text-dark-text hover:border-emerald hover:text-emerald dark:hover:text-gold-light transition-colors">Entrar</a>
-          <a href="#" class="hidden sm:inline-flex items-center rounded-full bg-emerald px-6 py-2.5 font-display font-bold text-base lg:text-lg text-white hover:bg-emerald-deep transition-colors">Criar Conta</a>
-          <button id="menu-toggle" aria-label="Abrir menu"
-            class="md:hidden w-10 h-10 rounded-full grid place-items-center text-light-muted-text dark:text-dark-muted-text hover:bg-light-muted dark:hover:bg-dark-muted">
-            <span class="material-symbols-outlined">menu</span>
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg">Criar conta</span>
           </button>
         </div>
       </div>
+    </header>
 
-      <!-- Nav mobile -->
-      <nav id="mobile-menu" class="hidden md:hidden pb-4 flex flex-col gap-1 text-sm font-bold border-t border-light-border dark:border-dark-border pt-3">
-        <a href="#" class="px-3 py-2 rounded-full text-emerald dark:text-gold-light">Início</a>
-        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Alcorão</a>
-        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Árabe</a>
-        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Favoritos</a>
-        <a href="#" class="px-3 py-2 rounded-full text-light-muted-text dark:text-dark-muted-text">Painel</a>
-        <div class="flex gap-2 mt-2">
-          <a href="#" class="flex-1 text-center rounded-full border border-light-border dark:border-dark-border px-5 py-2.5 font-display font-bold text-light-text dark:text-dark-text">Entrar</a>
-          <a href="#" class="flex-1 text-center rounded-full bg-emerald px-5 py-2.5 font-display font-bold text-white">Criar Conta</a>
-        </div>
-      </nav>
-    </div>
-  </header>
-
-  <!-- ============ HERO ============ -->
-  <section class="relative overflow-hidden bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white">
-    <div class="absolute inset-0 hero-pattern opacity-60"></div>
-    <div class="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-gold-light/10 blur-3xl"></div>
-    <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-20 sm:py-28 text-center">
-      <span class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-gold-light mb-6">
-        <span class="material-symbols-outlined text-[16px]">mosque</span>
-        Início &nbsp;•&nbsp; Doação
-      </span>
-      <h1 class="font-display text-display-lg max-w-3xl mx-auto">
-        A sua casa de fé em <span class="text-gold-light">Porto Alegre</span>
-      </h1>
-      <p class="mt-5 max-w-2xl mx-auto text-white/80 text-body-lg">
-        No Al Ansar você acompanha as orações do dia, cresce no conhecimento do Alcorão e da língua árabe —
-        e faz parte de uma comunidade unida em fé, irmandade e doação.
-      </p>
-      <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
-        <a href="#" class="inline-flex items-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-7 py-3 transition-colors">
-          <span class="material-symbols-outlined text-[20px]">star</span>
-          Criar conta grátis
-        </a>
-        <a href="#doacao" class="inline-flex items-center gap-2 rounded-full border-2 border-white/40 hover:border-gold-light hover:text-gold-light px-7 py-3 font-bold transition-colors">
-          <span class="material-symbols-outlined text-[20px]">volunteer_activism</span>
-          Fazer uma doação
-        </a>
-      </div>
-      <!-- Mini stats -->
-      <div class="mt-12 grid grid-cols-3 gap-3 max-w-xl mx-auto text-center">
-        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
-          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">5</div>
-          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">orações diárias</div>
-        </div>
-        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
-          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">114</div>
-          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">suratas</div>
-        </div>
-        <div class="rounded-md bg-white/5 border border-white/10 px-3 py-4">
-          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">4</div>
-          <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">módulos de árabe</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ HORÁRIOS DAS ORAÇÕES ============ -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 py-16">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-8">
-      <div>
-        <h2 class="font-display text-headline-lg">Horários das Orações</h2>
-        <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Porto Alegre • <span id="today-date">hoje</span></p>
-      </div>
-      <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald dark:text-gold-light">
-        <span class="material-symbols-outlined text-[18px]">schedule</span>
-        Horários de referência
-      </span>
-    </div>
-
-    <div id="prayer-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-      <!-- Cards gerados via JS -->
-    </div>
-    <p class="mt-4 text-xs text-light-muted-text dark:text-dark-muted-text">
-      * Os horários podem variar conforme o método de cálculo. Confirme com a mesa do centro.
-    </p>
-  </section>
-
-  <!-- ============ VERSÍCULO DO DIA ============ -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden">
-      <div class="grid md:grid-cols-2">
-        <div class="p-8 sm:p-10 bg-gradient-to-br from-emerald-deep to-emerald text-white flex flex-col justify-center">
-          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
-            <span class="material-symbols-outlined text-[18px]">format_quote</span>
-            Versículo do dia
-          </span>
-          <p class="arabic text-3xl sm:text-4xl leading-relaxed text-gold-light">
-            إِنَّ مَعَ الْعُسْرِ يُسْرًا
-          </p>
-          <p class="mt-3 text-white/70 text-sm italic"> trans.: inna ma‘al-‘usri yusrā</p>
-        </div>
-        <div class="p-8 sm:p-10 flex flex-col justify-center">
-          <h3 class="font-display text-headline-md">“Em verdade, com a dificuldade vem a facilidade.”</h3>
-          <p class="mt-3 text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-            Surata Ash-Sharh (Al-Inshirah), capítulo 94, verso 6 — uma promessa de alívio e esperança
-            para quem atravessa dias difíceis.
-          </p>
-          <div class="mt-6 flex items-center gap-3">
-            <span class="h-px flex-1 bg-gold/40"></span>
-            <span class="material-symbols-outlined text-gold">east</span>
-            <span class="h-px flex-1 bg-gold/40"></span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CARD DO SHEIKH ============ -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-8">
-      <div class="flex flex-col sm:flex-row items-center gap-6">
-        <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-28 h-28 rounded object-cover border-2 border-gold/50">
-        <div class="flex-1 text-center sm:text-left">
-          <h3 class="font-display text-headline-md">Sheikh Ahmad</h3>
-          <p class="text-sm font-bold uppercase tracking-wider text-gold">Imam &amp; fundador do centro</p>
-          <p class="mt-2 text-light-muted-text dark:text-dark-muted-text text-sm leading-relaxed max-w-xl">
-            Conduz as orações, as khutbahs de sexta e as aulas de tafsir. Fale com ele diretamente
-            ou entre no grupo da comunidade.
-          </p>
-        </div>
-        <div class="flex flex-col gap-2 w-full sm:w-auto">
-          <a href="https://wa.me/5551999900000" target="_blank" rel="noopener"
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-emerald hover:bg-emerald-deep text-white font-bold px-6 py-2.5 transition-colors">
-            <span class="material-symbols-outlined text-[20px]">chat</span>
-            WhatsApp
-          </a>
-          <a href="https://chat.whatsapp.com/placeholder" target="_blank" rel="noopener"
-            class="inline-flex items-center justify-center gap-2 rounded-full border-2 border-emerald text-emerald dark:text-gold-light dark:border-gold-light hover:bg-emerald hover:text-white dark:hover:bg-gold-light dark:hover:text-emerald-deep font-bold px-6 py-2.5 transition-colors">
-            <span class="material-symbols-outlined text-[20px]">group</span>
-            Grupo da comunidade
-          </a>
-          <button data-copy-pix
-            class="inline-flex items-center justify-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-6 py-2.5 transition-colors">
-            <span class="material-symbols-outlined text-[20px]">payments</span>
-            Copiar Pix do Sheikh
-          </button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ FEED DA COMUNIDADE ============ -->
-  <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-6">
-      <div>
-        <h2 class="font-display text-headline-lg">Feed da Comunidade</h2>
-        <p class="text-light-muted-text dark:text-dark-muted-text mt-1 text-sm">Khutbahs, anúncios e lições — filtrável, com curtidas, estrelas e favoritos.</p>
-      </div>
-    </div>
-
-    <!-- Filtros -->
-    <div id="feed-filters" class="flex flex-wrap gap-2 mb-6" role="tablist" aria-label="Filtros do feed">
-      <button data-filter="all" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-emerald text-white transition-colors">Todos</button>
-      <button data-filter="anuncios" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Anúncios</button>
-      <button data-filter="videos" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Vídeos</button>
-      <button data-filter="licoes" class="feed-tab rounded-full px-5 py-2 text-sm font-bold bg-light-muted dark:bg-dark-muted text-light-muted-text dark:text-dark-muted-text hover:bg-emerald hover:text-white transition-colors">Lições</button>
-    </div>
-
-    <div id="feed-list" class="grid gap-5">
-
-      <!-- Post 1: vídeo khutbah -->
-      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden" data-category="videos">
-        <div class="grid md:grid-cols-5">
-          <div class="md:col-span-2 relative">
-            <img src="assets/video-khutbah.svg" alt="Salão da mesquita durante a Khutbah de Sexta" class="w-full h-52 md:h-full object-cover">
-            <button class="absolute inset-0 grid place-items-center group" aria-label="Reproduzir vídeo">
-              <span class="w-16 h-16 rounded-full bg-gold-light/90 text-emerald-deep grid place-items-center group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
-              </span>
-            </button>
-            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold font-mono px-2.5 py-1">18:42</span>
-          </div>
-          <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-              <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
-              <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ahmad • sext-feira</span>
-            </div>
-            <h3 class="font-display text-headline-md mt-3">Khutbah de Sexta: a força da união</h3>
-            <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-              “A confiança dos crentes uns nos outros é como de um corpo: se uma parte adoece, o todo sente.”
-              Khutbah completa sobre irmandade e compromisso com a comunidade.
-            </p>
-            <div class="mt-4 flex items-center gap-4 text-xs text-light-muted-text dark:text-dark-muted-text">
-              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">visibility</span> 1.2k visualizações</span>
-              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 18 min</span>
-            </div>
-            <!-- Ações -->
-            <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
-              <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="48">
-                <span class="material-symbols-outlined text-[20px]">favorite</span>
-                <span class="like-count">48</span>
-              </button>
-              <div class="stars flex items-center gap-0.5" data-post="p1" aria-label="Avaliação em estrelas">
-                <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+    <main id="inicio" class="flex-1">
+      <!-- Prayer Times, Verse of the Day & Sheikh / Pix Hero -->
+      <section class="border-b border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin py-section grid grid-cols-12 gap-gutter-xl items-start">
+          <!-- Left Column: 5 Prayer Times & Verse of the Day -->
+          <div class="col-span-7 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <div class="inline-flex items-center gap-gutter-xs self-start px-3 py-1 rounded-full bg-light-surface-variant text-light-primary">
+                <span class="material-symbols-outlined text-label-lg" aria-hidden="true">schedule</span>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm">Horário Atualizado • Porto Alegre</span>
               </div>
-              <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
-                <span class="material-symbols-outlined text-[20px]">bookmark</span>
-                <span class="hidden sm:inline">Salvar</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </article>
 
-      <!-- Post 2: vídeo tafsir -->
-      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border overflow-hidden" data-category="videos">
-        <div class="grid md:grid-cols-5">
-          <div class="md:col-span-2 relative">
-            <img src="assets/video-alfatiha.svg" alt="Alcorão Sagrado aberto para aula de recitação" class="w-full h-52 md:h-full object-cover">
-            <button class="absolute inset-0 grid place-items-center group" aria-label="Reproduzir vídeo">
-              <span class="w-16 h-16 rounded-full bg-gold-light/90 text-emerald-deep grid place-items-center group-hover:scale-110 transition-transform">
-                <span class="material-symbols-outlined ms-filled text-[32px]">play_arrow</span>
-              </span>
-            </button>
-            <span class="absolute bottom-3 right-3 rounded-full bg-black/70 text-white text-xs font-bold font-mono px-2.5 py-1">42:10</span>
-          </div>
-          <div class="md:col-span-3 p-6 sm:p-7 flex flex-col">
-            <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-              <span class="rounded-full bg-emerald/10 dark:bg-gold-light/10 text-emerald dark:text-gold-light px-3 py-1">Vídeo</span>
-              <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • domingo</span>
+              <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface text-balance">
+                Centro Islâmico Al Ansar
+              </h1>
             </div>
-            <h3 class="font-display text-headline-md mt-3">Tafsir: Surata Al-Fatiha — aula completa</h3>
-            <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-              Explicação verso a verso da abertura do Alcorão, com os benefícios da recitação
-              e como ela sustenta a fé do musulmanno no dia a dia.
-            </p>
-            <div class="mt-4 flex items-center gap-4 text-xs text-light-muted-text dark:text-dark-muted-text">
-              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">visibility</span> 860 visualizações</span>
-              <span class="inline-flex items-center gap-1"><span class="material-symbols-outlined text-[16px]">schedule</span> 42 min</span>
-            </div>
-            <!-- Ações -->
-            <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
-              <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="35">
-                <span class="material-symbols-outlined text-[20px]">favorite</span>
-                <span class="like-count">35</span>
-              </button>
-              <div class="stars flex items-center gap-0.5" data-post="p2" aria-label="Avaliação em estrelas">
-                <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-                <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+
+            <!-- 5 Daily Prayer Times -->
+            <div class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Horário das 5 Orações</h2>
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Atualizado hoje</span>
               </div>
-              <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
-                <span class="material-symbols-outlined text-[20px]">bookmark</span>
-                <span class="hidden sm:inline">Salvar</span>
-              </button>
+
+              <div class="grid grid-cols-5 gap-gutter-sm">
+                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Fajr</span>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">04:32</span>
+                </div>
+                <div class="rounded-md bg-light-surface-variant border border-light-primary p-3 flex flex-col items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Dhuhr</span>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-primary tabular-nums">12:28</span>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Asr</span>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">16:04</span>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Maghrib</span>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">19:22</span>
+                </div>
+                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Isha</span>
+                  <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">20:48</span>
+                </div>
+              </div>
             </div>
+
+            <!-- Verse of the Day -->
+            <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-sm">
+              <div class="flex items-center justify-between gap-gutter-sm">
+                <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Versículo do dia</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Alcorão 13:28</span>
+              </div>
+              <p dir="rtl" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary text-right leading-relaxed">
+                أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
+              </p>
+              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface text-pretty">
+                “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.”
+              </p>
+            </article>
+          </div>
+
+          <!-- Right Column: Sheikh Contact, WhatsApp Group & Pix Donation -->
+          <div class="col-span-5">
+            <article data-component-id="card-donate" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
+              <!-- Sheikh Photo, Name & WhatsApp -->
+              <header class="flex items-center gap-gutter-md pb-4 border-b border-light-outline-variant">
+                <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant shrink-0">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Sheikh Responsável</span>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md leading-none text-light-on-surface">Sheikh Ahmad</h2>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">WhatsApp: (51) 99842-1100</span>
+                </div>
+              </header>
+
+              <!-- Group & Direct WhatsApp Buttons -->
+              <div class="flex flex-col gap-gutter-sm">
+                <a href="#grupo-whatsapp" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
+                  <span data-design-text-token="label-lg">Entrar no grupo do WhatsApp</span>
+                </a>
+                <a href="#whatsapp-sheikh" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
+                  <span data-design-text-token="label-lg">Falar com o Sheikh</span>
+                </a>
+              </div>
+
+              <!-- Pix for Donation -->
+              <div class="pt-4 border-t border-light-outline-variant flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-sm">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Pix para doação</span>
+                  <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Chave E-mail</span>
+                </div>
+
+                <div class="rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center justify-between gap-gutter-sm">
+                  <span id="pix-key-text" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">pix@alansarpoa.org.br</span>
+                  <button id="copy-pix-btn" type="button" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change shrink-0">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">content_copy</span>
+                    <span id="copy-pix-label" data-design-text-token="label-sm">Copiar Pix</span>
+                  </button>
+                </div>
+
+                <p id="pix-feedback" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">
+                  Centro Islâmico de Porto Alegre — Al Ansar
+                </p>
+              </div>
+            </article>
           </div>
         </div>
-      </article>
+      </section>
 
-      <!-- Post 3: anúncio -->
-      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-7" data-category="anuncios">
-        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-          <span class="rounded-full bg-gold-light/20 text-gold px-3 py-1">Anúncio</span>
-          <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Administração • há 2 dias</span>
-        </div>
-        <h3 class="font-display text-headline-md mt-3">Mutabaqah de inverno: inscrições abertas até 28/12</h3>
-        <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-          Concurso interno de recitação e memorização. Categorias adulta e juvenil, com premiação
-          para os três primeiros de cada categoria. Inscrições na secretária do centro ou com o Sheikh.
-        </p>
-        <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
-          <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="22">
-            <span class="material-symbols-outlined text-[20px]">favorite</span>
-            <span class="like-count">22</span>
-          </button>
-          <div class="stars flex items-center gap-0.5" data-post="p3" aria-label="Avaliação em estrelas">
-            <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
+      <!-- Sheikh's Videos & Daily Posts Feed -->
+      <section class="max-w-7xl mx-auto px-page-margin py-section flex flex-col gap-gutter-xl">
+        <div class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">
+              Publicações e Vídeos do Sheikh
+            </h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+              Acompanhe as aulas em vídeo e os textos diários do Sheikh Ahmad. Curta, avalie com estrelas e salve nos seus favoritos.
+            </p>
           </div>
-          <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
-            <span class="material-symbols-outlined text-[20px]">bookmark</span>
-            <span class="hidden sm:inline">Salvar</span>
-          </button>
-        </div>
-      </article>
 
-      <!-- Post 4: lição -->
-      <article class="feed-post rounded-lg bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border p-6 sm:p-7" data-category="licoes">
-        <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider">
-          <span class="rounded-full bg-mint/25 text-emerald-deep dark:text-mint px-3 py-1">Lição</span>
-          <span class="text-light-muted-text dark:text-dark-muted-text normal-case tracking-normal font-normal">Sheikh Ibrahim • há 4 dias</span>
-        </div>
-        <h3 class="font-display text-headline-md mt-3">Árabe Gratuito — Lição 3: letras solares e lunares</h3>
-        <p class="mt-2 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-          No módulo “Alfabeto &amp; Leitura”, a lição 3 cobre as 14 letras do alfabeto árabe e a diferença
-          entre letras solares e lunares na recitação. Exercícios de pronúncia com áudio incluso.
-        </p>
-        <div class="mt-5 pt-4 border-t border-light-border dark:border-dark-border flex items-center justify-between gap-3">
-          <button class="like-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-emerald dark:hover:text-gold-light transition-colors" data-likes="31">
-            <span class="material-symbols-outlined text-[20px]">favorite</span>
-            <span class="like-count">31</span>
-          </button>
-          <div class="stars flex items-center gap-0.5" data-post="p4" aria-label="Avaliação em estrelas">
-            <button class="star-btn" data-value="1" aria-label="1 estrela"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="2" aria-label="2 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="3" aria-label="3 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="4" aria-label="4 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-            <button class="star-btn" data-value="5" aria-label="5 estrelas"><span class="material-symbols-outlined text-[20px]">star</span></button>
-          </div>
-          <button class="fav-btn inline-flex items-center gap-1.5 text-sm font-bold text-light-muted-text dark:text-dark-muted-text hover:text-gold transition-colors">
-            <span class="material-symbols-outlined text-[20px]">bookmark</span>
-            <span class="hidden sm:inline">Salvar</span>
-          </button>
-        </div>
-      </article>
-
-    </div>
-  </section>
-
-  <!-- ============ DOAÇÃO / PIX ============ -->
-  <section id="doacao" class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-    <div class="rounded-lg bg-gradient-to-br from-emerald-deep via-emerald to-emerald-soft text-white overflow-hidden">
-      <div class="grid md:grid-cols-2">
-        <div class="p-8 sm:p-10">
-          <span class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-gold-light mb-4">
-            <span class="material-symbols-outlined text-[18px]">volunteer_activism</span>
-            Doação
-          </span>
-          <h2 class="font-display text-headline-lg">Apoie o centro</h2>
-          <p class="mt-3 text-white/80 leading-relaxed text-sm sm:text-base">
-            Manter a mesquita aberta, as aulas de árabe gratuito e as ações sociais depende
-            do apoio da comunidade. Cada doação — mesmo simbólica — sustenta o Al Ansar.
-          </p>
-          <ul class="mt-6 space-y-2 text-sm text-white/80">
-            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> 100% revertido em estrutura e aulas</li>
-            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> Prestação de contas trimestral</li>
-            <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px] text-gold-light">check_circle</span> Pix instantâneo, sem taxa</li>
-          </ul>
-        </div>
-        <div class="p-8 sm:p-10 bg-black/15 flex flex-col justify-center">
-          <div class="rounded-md bg-white/10 border border-white/20 p-6">
-            <p class="text-xs font-bold uppercase tracking-widest text-gold-light">Chave Pix (e-mail)</p>
-            <p class="mt-2 font-mono text-base sm:text-lg break-all" id="pix-key">doacoes@alansarpoa.org.br</p>
-            <button data-copy-pix
-              class="mt-5 w-full inline-flex items-center justify-center gap-2 rounded-full bg-gold-light hover:bg-gold text-emerald-deep font-bold px-6 py-3 transition-colors">
-              <span class="material-symbols-outlined text-[20px]">content_copy</span>
-              Copiar código Pix
+          <div class="flex items-center gap-gutter-sm" role="group" aria-label="Filtrar publicações do Sheikh">
+            <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" data-filter="all" aria-pressed="true" type="button" class="feed-filter-btn px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Todos</span>
             </button>
-            <p class="mt-3 text-[11px] text-white/60 text-center">Toque para copiar — cole no app do seu banco.</p>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-filter="video" aria-pressed="false" type="button" class="feed-filter-btn px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Vídeos do Sheikh</span>
+            </button>
+            <button data-component-id="chip-filter" data-component-type="chip" data-component-variant="filter" data-filter="post" aria-pressed="false" type="button" class="feed-filter-btn px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface-variant border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change">
+              <span data-design-text-token="label-lg">Posts do dia</span>
+            </button>
           </div>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ============ FOOTER ============ -->
-  <footer class="border-t border-light-border dark:border-dark-border bg-light-surface dark:bg-dark-surface">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 grid sm:grid-cols-3 gap-8">
-      <div>
-        <div class="flex items-center gap-2.5">
-          <span class="w-8 h-8 rounded-lg bg-emerald-deep grid place-items-center">
-            <svg viewBox="0 0 64 64" class="w-5 h-5">
-              <g fill="none" stroke="#FECE57" stroke-width="4">
-                <rect x="20" y="20" width="24" height="24"/>
-                <rect x="20" y="20" width="24" height="24" transform="rotate(45 32 32)"/>
-              </g>
-              <circle cx="32" cy="32" r="4.5" fill="#FECE57"/>
-            </svg>
-          </span>
-          <span class="font-display font-bold text-lg">Al Ansar</span>
+        <!-- Two-Column Feed Grid -->
+        <div class="grid grid-cols-2 gap-gutter-lg items-stretch">
+          <!-- Video Post 1 -->
+          <article data-post-type="video" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-DEFAULT overflow-hidden border border-light-outline-variant">
+                <img src="assets/video-khutbah.svg" alt="Salão principal da Mesquita Al Ansar durante a Khutbah de Sexta" class="w-full h-56 object-cover">
+                <div class="absolute inset-0 bg-light-on-surface/25 flex items-center justify-center">
+                  <button type="button" aria-label="Reproduzir vídeo: A força da caridade contínua" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center hover:bg-light-primary-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                  </button>
+                </div>
+                <span data-design-text-token="mono-sm" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-on-surface/80 text-light-surface font-mono text-mono-sm tabular-nums">18:42</span>
+              </div>
+
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sheikh Ahmad</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Vídeo • Sexta-feira, 19 Dez</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Khutbah</span>
+                </span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">A força da caridade contínua (Sadaqah Jariyah)</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Reflexão completa sobre como o cuidado mútuo sustenta nossa mesquita e multiplica as bênçãos em toda a comunidade.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="like-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change" data-count="124" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>
+                  <span data-design-text-token="label-sm" class="like-count tabular-nums">124</span>
+                </button>
+                <button type="button" class="star-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change" data-rating="4.9" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>
+                  <span data-design-text-token="label-sm" class="star-label tabular-nums">4.9</span>
+                </button>
+              </div>
+              <button type="button" aria-label="Salvar vídeo nos favoritos" aria-pressed="false" class="save-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>
+                <span data-design-text-token="label-sm" class="save-label">Salvar</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Video Post 2 -->
+          <article data-post-type="video" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="relative rounded-DEFAULT overflow-hidden border border-light-outline-variant">
+                <img src="assets/video-alfatiha.svg" alt="Alcorão Sagrado aberto sobre suporte de madeira para aula de recitação" class="w-full h-56 object-cover">
+                <div class="absolute inset-0 bg-light-on-surface/25 flex items-center justify-center">
+                  <button type="button" aria-label="Reproduzir vídeo: Como meditar nos versículos da Surata Al-Fatiha" class="w-14 h-14 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center hover:bg-light-primary-container transition-colors duration-state-change">
+                    <span class="material-symbols-outlined text-headline-md" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+                  </button>
+                </div>
+                <span data-design-text-token="mono-sm" class="absolute bottom-3 right-3 px-2.5 py-1 rounded-full bg-light-on-surface/80 text-light-surface font-mono text-mono-sm tabular-nums">12:15</span>
+              </div>
+
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sheikh Ahmad</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Vídeo • Quinta-feira, 18 Dez</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Alcorão</span>
+                </span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Meditação na Surata Al-Fatiha durante a oração</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  Explicação passo a passo do significado espiritual de cada versículo para aprofundar sua concentração no Salah.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="like-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change" data-count="96" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>
+                  <span data-design-text-token="label-sm" class="like-count tabular-nums">96</span>
+                </button>
+                <button type="button" class="star-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change" data-rating="4.8" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>
+                  <span data-design-text-token="label-sm" class="star-label tabular-nums">4.8</span>
+                </button>
+              </div>
+              <button type="button" aria-label="Salvar vídeo nos favoritos" aria-pressed="false" class="save-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>
+                <span data-design-text-token="label-sm" class="save-label">Salvar</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Daily Written Post 1 -->
+          <article data-post-type="post" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sheikh Ahmad</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Post do dia • Hoje, 08:30</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-light-surface-container-low text-light-secondary border border-light-outline-variant font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Reflexão diária</span>
+                </span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">A serenidade nasce da lembrança de Deus</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.” (Alcorão 13:28). Ao iniciar o dia em Porto Alegre, reserve cinco minutos de silêncio e gratidão antes das tarefas.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="like-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change" data-count="158" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>
+                  <span data-design-text-token="label-sm" class="like-count tabular-nums">158</span>
+                </button>
+                <button type="button" class="star-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change" data-rating="5.0" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>
+                  <span data-design-text-token="label-sm" class="star-label tabular-nums">5.0</span>
+                </button>
+              </div>
+              <button type="button" aria-label="Salvar publicação nos favoritos" aria-pressed="false" class="save-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>
+                <span data-design-text-token="label-sm" class="save-label">Salvar</span>
+              </button>
+            </footer>
+          </article>
+
+          <!-- Daily Written Post 2 -->
+          <article data-post-type="post" data-component-id="card-action" data-component-type="card" data-component-variant="action" class="feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <header class="flex items-center justify-between gap-gutter-sm">
+                <div class="flex items-center gap-gutter-sm">
+                  <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-11 h-11 rounded-full object-cover border border-light-outline-variant shrink-0">
+                  <div class="flex flex-col">
+                    <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Sheikh Ahmad</span>
+                    <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Post do dia • Ontem, 19:10</span>
+                  </div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-light-surface-container-low text-light-secondary border border-light-outline-variant font-label text-label-sm">
+                  <span data-design-text-token="label-sm">Convivência</span>
+                </span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Hospitalidade e boas palavras com os vizinhos</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
+                  O Profeta Muhammad (que a paz esteja com ele) ensinou que a fé se reflete no sorriso, na gentileza e no respeito a quem mora ao nosso lado. Que nossa presença seja sempre fonte de paz.
+                </p>
+              </div>
+            </div>
+
+            <footer class="pt-4 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <button type="button" class="like-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm hover:bg-light-surface-variant hover:text-light-primary transition-colors duration-state-change" data-count="83" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>
+                  <span data-design-text-token="label-sm" class="like-count tabular-nums">83</span>
+                </button>
+                <button type="button" class="star-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change" data-rating="4.9" aria-pressed="false">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>
+                  <span data-design-text-token="label-sm" class="star-label tabular-nums">4.9</span>
+                </button>
+              </div>
+              <button type="button" aria-label="Salvar publicação nos favoritos" aria-pressed="false" class="save-btn inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-variant hover:text-light-primary font-label text-label-sm transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>
+                <span data-design-text-token="label-sm" class="save-label">Salvar</span>
+              </button>
+            </footer>
+          </article>
         </div>
-        <p class="mt-3 text-sm text-light-muted-text dark:text-dark-muted-text leading-relaxed">
-          Centro Islâmico de Porto Alegre.<br>
-          Fé, conhecimento e irmandade.
-        </p>
-      </div>
-      <div>
-        <h4 class="text-xs font-bold uppercase tracking-widest text-light-muted-text dark:text-dark-muted-text mb-3">Navegação</h4>
-        <ul class="space-y-2 text-sm">
-          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Início</a></li>
-          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Alcorão</a></li>
-          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Árabe Gratuito</a></li>
-          <li><a href="#" class="hover:text-emerald dark:hover:text-gold-light">Favoritos</a></li>
-          <li><a href="#doacao" class="hover:text-emerald dark:hover:text-gold-light">Doação</a></li>
-        </ul>
-      </div>
-      <div>
-        <h4 class="text-xs font-bold uppercase tracking-widest text-light-muted-text dark:text-dark-muted-text mb-3">Contato</h4>
-        <ul class="space-y-2 text-sm text-light-muted-text dark:text-dark-muted-text">
-          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">location_on</span> Porto Alegre — RS</li>
-          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">chat</span> WhatsApp do centro</li>
-          <li class="flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">mail</span> contato@alansarpoa.org.br</li>
-        </ul>
-      </div>
-    </div>
-    <div class="border-t border-light-border dark:border-dark-border py-4 text-center text-xs text-light-muted-text dark:text-dark-muted-text">
-      © 2026 Al Ansar Centro Islâmico de POA — feito com <span class="text-gold">♥</span> para a comunidade.
-    </div>
-  </footer>
+      </section>
 
-  <!-- ============ TOAST ============ -->
-  <div id="toast" class="toast toast-hide fixed bottom-6 left-1/2 -translate-x-1/2 z-50 rounded-full bg-emerald-deep text-white text-sm font-bold px-6 py-3 flex items-center gap-2">
-    <span class="material-symbols-outlined text-[20px] text-gold-light">check_circle</span>
-    <span id="toast-msg">Mensagem</span>
+      <!-- Portal Quick Destinations -->
+      <section class="border-t border-light-outline-variant bg-light-surface-container-low">
+        <div class="max-w-7xl mx-auto px-page-margin py-section flex flex-col gap-gutter-lg">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            Explore os recursos da Al Ansar
+          </h2>
+
+          <div class="grid grid-cols-3 gap-gutter-lg items-stretch">
+            <a id="alcorao" href="#alcorao" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container">
+              <div class="flex flex-col gap-gutter-sm">
+                <span class="w-11 h-11 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">menu_book</span>
+                </span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Santo Alcorão</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Leia as suratas em árabe, transliteração e tradução em português, ouça a recitação e salve seus versículos favoritos.
+                </p>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary inline-flex items-center gap-1">
+                <span>Abrir leitor</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+
+            <a id="arabe" href="#arabe" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container">
+              <div class="flex flex-col gap-gutter-sm">
+                <span class="w-11 h-11 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">school</span>
+                </span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Árabe Completo Gratuito</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Sistema estruturado do alfabeto à leitura fluente. Crie sua conta gratuita para acompanhar seu progresso nas lições.
+                </p>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary inline-flex items-center gap-1">
+                <span>Começar a aprender</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+
+            <a id="favoritos" href="#favoritos" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md transition-colors duration-state-change hover:bg-light-surface-container">
+              <div class="flex flex-col gap-gutter-sm">
+                <span class="w-11 h-11 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center">
+                  <span class="material-symbols-outlined text-title-lg" aria-hidden="true">bookmarks</span>
+                </span>
+                <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Meus Favoritos</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Reúna em um só lugar os vídeos do Sheikh, textos diários, suratas e versículos que você salvou.
+                </p>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary inline-flex items-center gap-1">
+                <span>Ver salvos</span>
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_forward</span>
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface">
+      <div class="max-w-7xl mx-auto px-page-margin py-8 flex flex-wrap items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="title-lg" class="font-headline text-title-lg text-light-on-surface">Centro Islâmico de Porto Alegre — Al Ansar</span>
+          <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Porto Alegre, Rio Grande do Sul • Comunidade, Alcorão e Ensino Gratuito</span>
+        </div>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">© 2026 Al Ansar Porto Alegre</span>
+      </div>
+    </footer>
+
   </div>
 
   <script>
-    // ===== Utilidades =====
-    const $ = (sel, ctx = document) => ctx.querySelector(sel);
-    const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
+    (function () {
+      var copyPixBtn = document.getElementById('copy-pix-btn');
+      var copyPixLabel = document.getElementById('copy-pix-label');
+      var pixFeedback = document.getElementById('pix-feedback');
 
-    // ===== Toast =====
-    let toastTimer = null;
-    function toast(msg) {
-      const el = $('#toast');
-      $('#toast-msg').textContent = msg;
-      el.classList.remove('toast-hide');
-      el.classList.add('toast-show');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove('toast-show');
-        el.classList.add('toast-hide');
-      }, 2200);
-    }
-
-    // ===== Tema (light/dark) =====
-    const themeToggle = $('#theme-toggle');
-    function applyTheme(theme) {
-      document.documentElement.classList.toggle('dark', theme === 'dark');
-      localStorage.setItem('alansar-theme', theme);
-    }
-    applyTheme(localStorage.getItem('alansar-theme') || 'light');
-    themeToggle.addEventListener('click', () => {
-      applyTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
-    });
-
-    // ===== Menu mobile =====
-    $('#menu-toggle').addEventListener('click', () => {
-      $('#mobile-menu').classList.toggle('hidden');
-    });
-
-    // ===== Data de hoje =====
-    const hoje = new Date();
-    $('#today-date').textContent = hoje.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
-
-    // ===== Horários das orações =====
-    const ORACOES = [
-      { nome: 'Fajr',    hora: '05:05', icon: 'brightness_3' },
-      { nome: 'Dhuhr',   hora: '12:52', icon: 'wb_sunny' },
-      { nome: 'Asr',     hora: '16:18', icon: 'partly_cloudy_day' },
-      { nome: 'Maghrib', hora: '19:28', icon: 'brightness_2' },
-      { nome: 'Isha',    hora: '20:48', icon: 'nightlight' },
-    ];
-    function emMinutos(hora) {
-      const [h, m] = hora.split(':').map(Number);
-      return h * 60 + m;
-    }
-    function proximaOracao() {
-      const agora = emMinutos(
-        String(hoje.getHours()).padStart(2, '0') + ':' + String(hoje.getMinutes()).padStart(2, '0')
-      );
-      for (const o of ORACOES) if (emMinutos(o.hora) > agora) return o.nome;
-      return ORACOES[0].nome; // após Isha, próxima é Fajr
-    }
-    const proxima = proximaOracao();
-    $('#prayer-grid').innerHTML = ORACOES.map(o => {
-      const isProxima = o.nome === proxima;
-      return `
-        <div class="rounded-lg border p-5 text-center transition-colors ${
-          isProxima
-            ? 'bg-emerald text-white border-emerald'
-            : 'bg-light-surface dark:bg-dark-surface border-light-border dark:border-dark-border'
-        }">
-          <span class="material-symbols-outlined text-[28px] ${isProxima ? 'text-gold-light' : 'text-emerald dark:text-gold-light'}">${o.icon}</span>
-          <div class="mt-2 font-display font-bold text-xl">${o.nome}</div>
-          <div class="mt-1 font-mono text-2xl font-semibold">${o.hora}</div>
-          ${isProxima ? '<div class="mt-2 inline-block rounded-full bg-gold-light text-emerald-deep text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5">Próxima</div>' : ''}
-        </div>`;
-    }).join('');
-
-    // ===== Copiar Pix =====
-    const PIX_KEY = $('#pix-key').textContent.trim();
-    async function copiarPix() {
-      try {
-        await navigator.clipboard.writeText(PIX_KEY);
-      } catch {
-        // Fallback para navegadores sem Clipboard API (http)
-        const ta = document.createElement('textarea');
-        ta.value = PIX_KEY;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+      if (copyPixBtn) {
+        copyPixBtn.addEventListener('click', function () {
+          var pixKey = document.getElementById('pix-key-text').textContent;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(pixKey).catch(function () {});
+          }
+          copyPixLabel.textContent = 'Copiado!';
+          pixFeedback.textContent = 'Chave Pix copiada para a área de transferência.';
+          pixFeedback.classList.remove('text-light-on-surface-variant');
+          pixFeedback.classList.add('text-light-primary');
+        });
       }
-      toast('Chave Pix copiada! 💚');
-    }
-    $$('[data-copy-pix]').forEach(btn => btn.addEventListener('click', copiarPix));
 
-    // ===== Filtros do feed =====
-    const tabs = $$('.feed-tab');
-    const posts = $$('.feed-post');
-    tabs.forEach(tab => {
-      tab.addEventListener('click', () => {
-        tabs.forEach(t => {
-          t.classList.remove('bg-emerald', 'text-white');
-          t.classList.add('bg-light-muted', 'dark:bg-dark-muted', 'text-light-muted-text', 'dark:text-dark-muted-text');
-        });
-        tab.classList.add('bg-emerald', 'text-white');
-        tab.classList.remove('bg-light-muted', 'dark:bg-dark-muted', 'text-light-muted-text', 'dark:text-dark-muted-text');
-        const filtro = tab.dataset.filter;
-        posts.forEach(post => {
-          const mostrar = filtro === 'all' || post.dataset.category === filtro;
-          post.style.display = mostrar ? '' : 'none';
-        });
-      });
-    });
-
-    // ===== Curtir =====
-    $$('.like-btn').forEach(btn => {
-      const icon = $('span', btn);
-      const count = $('.like-count', btn);
-      btn.addEventListener('click', () => {
-        const liked = btn.classList.toggle('liked');
-        const n = parseInt(count.textContent, 10);
-        count.textContent = liked ? n + 1 : n - 1;
-        icon.classList.toggle('ms-filled', liked);
-        btn.classList.toggle('text-emerald', liked);
-        btn.classList.toggle('dark:text-gold-light', liked);
-        toast(liked ? 'Curtido! 👍' : 'Curtida removida');
-      });
-    });
-
-    // ===== Estrelas (avaliação) =====
-    $$('.stars').forEach(wrap => {
-      const postId = wrap.dataset.post;
-      const stars = $$('.star-btn', wrap);
-      const saved = localStorage.getItem('alansar-rating-' + postId);
-      function pintar(n) {
-        stars.forEach((s, i) => s.classList.toggle('star-on', i < n));
-      }
-      if (saved) pintar(parseInt(saved, 10));
-      stars.forEach((btn, i) => {
-        btn.addEventListener('click', () => {
-          const valor = i + 1;
-          pintar(valor);
-          localStorage.setItem('alansar-rating-' + postId, valor);
-          toast(`Avaliação registrada: ${valor} ${valor === 1 ? 'estrela' : 'estrelas'} ⭐`);
+      document.querySelectorAll('.feed-filter-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var filter = btn.getAttribute('data-filter');
+          document.querySelectorAll('.feed-filter-btn').forEach(function (item) {
+            var isSelected = item === btn;
+            item.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            item.classList.toggle('bg-light-primary', isSelected);
+            item.classList.toggle('text-light-on-primary', isSelected);
+            item.classList.toggle('bg-light-surface-container-low', !isSelected);
+            item.classList.toggle('text-light-on-surface-variant', !isSelected);
+            item.classList.toggle('border', !isSelected);
+            item.classList.toggle('border-light-outline-variant', !isSelected);
+          });
+          document.querySelectorAll('.feed-item').forEach(function (card) {
+            var type = card.getAttribute('data-post-type');
+            if (filter === 'all' || type === filter) {
+              card.classList.remove('hidden');
+            } else {
+              card.classList.add('hidden');
+            }
+          });
         });
       });
-    });
 
-    // ===== Favoritos =====
-    $$('.fav-btn').forEach(btn => {
-      const icon = $('span', btn);
-      btn.addEventListener('click', () => {
-        const saved = btn.classList.toggle('saved');
-        icon.classList.toggle('ms-filled', saved);
-        btn.classList.toggle('text-gold', saved);
-        toast(saved ? 'Salvo nos favoritos 🔖' : 'Removido dos favoritos');
+      document.querySelectorAll('.like-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('aria-pressed') === 'true';
+          var base = parseInt(btn.getAttribute('data-count'), 10);
+          var icon = btn.querySelector('.material-symbols-outlined');
+          var countEl = btn.querySelector('.like-count');
+          btn.setAttribute('aria-pressed', active ? 'false' : 'true');
+          icon.textContent = active ? 'favorite_border' : 'favorite';
+          icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+          countEl.textContent = String(active ? base : base + 1);
+          btn.classList.toggle('bg-light-surface-variant', !active);
+          btn.classList.toggle('text-light-primary', !active);
+        });
       });
-    });
+
+      document.querySelectorAll('.star-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('aria-pressed') === 'true';
+          var icon = btn.querySelector('.material-symbols-outlined');
+          btn.setAttribute('aria-pressed', active ? 'false' : 'true');
+          icon.textContent = active ? 'star_border' : 'star';
+          icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+          btn.classList.toggle('bg-light-surface-variant', !active);
+        });
+      });
+
+      document.querySelectorAll('.save-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var active = btn.getAttribute('aria-pressed') === 'true';
+          var icon = btn.querySelector('.material-symbols-outlined');
+          var label = btn.querySelector('.save-label');
+          btn.setAttribute('aria-pressed', active ? 'false' : 'true');
+          icon.textContent = active ? 'bookmark_border' : 'bookmark';
+          icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+          label.textContent = active ? 'Salvar' : 'Salvo';
+          btn.classList.toggle('bg-light-primary', !active);
+          btn.classList.toggle('text-light-on-primary', !active);
+          btn.classList.toggle('bg-light-surface-container-low', active);
+          btn.classList.toggle('text-light-on-surface-variant', active);
+        });
+      });
+    })();
   </script>
-</body>
-</html>
+
+
+</body></html>
