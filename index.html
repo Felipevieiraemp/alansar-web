@@ -225,12 +225,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-sm">
               <div class="flex items-center justify-between gap-gutter-sm">
                 <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Versículo do dia</span>
-                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Alcorão 13:28</span>
+                <span data-design-text-token="mono-sm" class="verse-ref font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Alcorão 13:28</span>
               </div>
-              <p dir="rtl" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-primary text-right leading-relaxed">
+              <p dir="rtl" data-design-text-token="headline-md" class="verse-ar font-headline text-headline-md text-light-primary text-right leading-relaxed">
                 أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
               </p>
-              <p data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface text-pretty">
+              <p data-design-text-token="body-lg" class="verse-pt font-body text-body-lg text-light-on-surface text-pretty">
                 “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.”
               </p>
             </article>
@@ -435,7 +435,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="flex flex-col gap-gutter-sm">
                 <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">A serenidade nasce da lembrança de Deus</h3>
                 <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
-                  “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.” (Alcorão 13:28). Ao iniciar o dia em Porto Alegre, reserve cinco minutos de silêncio e gratidão antes das tarefas.
+                  <span class="verse-feed-quote">“Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.”</span> (<span class="verse-feed-ref">Alcorão 13:28</span>). Ao iniciar o dia em Porto Alegre, reserve cinco minutos de silêncio e gratidão antes das tarefas.
                 </p>
               </div>
             </div>
@@ -643,12 +643,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <article class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-xs">
           <div class="flex items-center justify-between gap-gutter-sm">
             <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Versículo do dia</span>
-            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Alcorão 13:28</span>
+            <span data-design-text-token="mono-sm" class="verse-ref font-mono text-mono-sm text-light-on-surface-variant tabular-nums">Alcorão 13:28</span>
           </div>
-          <p dir="rtl" data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-light-primary text-right leading-relaxed">
+          <p dir="rtl" data-design-text-token="headline-lg-mobile" class="verse-ar font-headline text-headline-lg-mobile text-light-primary text-right leading-relaxed">
             أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ
           </p>
-          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface text-pretty">
+          <p data-design-text-token="body-md" class="verse-pt font-body text-body-md text-light-on-surface text-pretty">
             “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.”
           </p>
         </article>
@@ -777,7 +777,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="flex flex-col gap-gutter-xs">
             <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">A serenidade nasce da lembrança de Deus</h3>
             <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">
-              “Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.” Reserve cinco minutos de silêncio e gratidão ao iniciar seu dia.
+              <span class="verse-feed-quote">“Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.”</span> Reserve cinco minutos de silêncio e gratidão ao iniciar seu dia.
             </p>
           </div>
 
@@ -1059,6 +1059,61 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Hook para testes automatizados (verificação de fronteiras de horário)
       window.__alansarPrayers = { mark: markPrayers, active: activePrayerId };
+    })();
+  </script>
+
+  <script>
+    // Versículo do dia: pool curado, selecionado deterministicamente pelo dia no fuso de Porto Alegre.
+    // Troca à meia-noite (POA); todos os visitantes veem o mesmo versículo no mesmo dia.
+    (function () {
+      var POOL = [
+        { ref: '13:28', ar: 'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ', pt: 'Em verdade, é na lembrança de Allah que os corações encontram tranquilidade.' },
+        { ref: '94:6', ar: 'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا', pt: 'Porque, certamente, após a dificuldade virá facilidade.' },
+        { ref: '65:3', ar: 'وَمَن يَتَوَكَّلْ عَلَى اللَّهِ فَهُوَ حَسْبُهُ', pt: 'E quem confia em Allah, Ele lhe basta.' },
+        { ref: '2:152', ar: 'فَاذْكُرُونِي أَذْكُرْكُمْ', pt: 'Lembrem-se de Mim que Eu me lembrarei de vocês.' },
+        { ref: '20:114', ar: 'رَّبِّ زِدْنِي عِلْمًا', pt: 'Minha Senhor, aumenta o meu conhecimento.' },
+        { ref: '39:53', ar: 'لَا تَقْنَطُوا مِن رَّحْمَةِ اللَّهِ', pt: 'Não despairéis da misericórdia de Allah.' },
+        { ref: '14:7', ar: 'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ', pt: 'Se agradeceis, Eu aumentarei certamente para vocês.' },
+        { ref: '2:186', ar: 'وَإِذَا سَأَلَكَ عِبَادِي عَنِّي فَإِنِّي قَرِيبٌ أُجِيبُ دَعْوَةَ الدَّاعِ إِذَا دَعَانِ', pt: 'E quando Meus servos Me perguntam sobre Mim, Eu estou próximo: Atendo o chamado do que Me chama quando Me chama.' },
+        { ref: '13:11', ar: 'إِنَّ اللَّهَ لَا يُغَيِّرُ مَا بِقَوْمٍ حَتَّىٰ يُغَيِّرُوا مَا بِأَنفُسِهِمْ', pt: 'Em verdade, Allah não muda o que está num povo até que eles mudem o que está em si mesmos.' },
+        { ref: '29:69', ar: 'وَالَّذِينَ جَاهَدُوا فِينَا لَنَهْدِيَنَّهُمْ سُبُلَنَا', pt: 'E aqueles que se esforçam por Nós, certamente Guiaremos seus caminhos.' },
+        { ref: '41:34', ar: 'ادْفَعْ بِالَّتِي هِيَ أَحْسَنُ', pt: 'Repele o mal com o que é melhor.' },
+        { ref: '6:162', ar: 'قُلْ إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ', pt: 'Diz: Minha oração, meu sacrifício, minha vida e minha morte são para Allah, Senhor dos mundos.' },
+        { ref: '93:5', ar: 'وَلَلْآخِرَةُ خَيْرٌ لَّكَ مِنَ الْأُولَى', pt: 'E o Último é melhor para ti do que o Primeiro.' },
+        { ref: '55:13', ar: 'فَأَيُّ آلَاءِ رَبِّكُمَا تُكَذِّبَانِ', pt: 'Então, qual dos favores do vosso Senhor vocês negarão?' },
+        { ref: '2:286', ar: 'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا', pt: 'Allah não impõe a nenhuma alma além da sua capacidade.' },
+        { ref: '3:139', ar: 'وَلَا تَهِنُوا وَلَا تَحْزَنُوا وَأَنتُمُ الْأَعْلَوْنَ', pt: 'Não enfraqueçam, não fiquem tristes; vocês são os superiores.' },
+        { ref: '21:107', ar: 'وَمَا أَرْسَلْنَاكَ إِلَّا رَحْمَةً لِّلْعَالَمِينَ', pt: 'E não te enviamos além de uma misericórdia para os mundos.' }
+      ];
+
+      function indexForDate(ymd) {
+        var p = ymd.split('-').map(Number);
+        var dayOfYear = Math.floor((Date.UTC(p[0], p[1] - 1, p[2]) - Date.UTC(p[0], 0, 1)) / 86400000) + 1;
+        return dayOfYear % POOL.length;
+      }
+
+      function todaySaoPaulo() {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+      }
+
+      function applyVerse(ymd) {
+        var v = POOL[indexForDate(ymd || todaySaoPaulo())];
+        document.querySelectorAll('.verse-ref').forEach(function (el) { el.textContent = 'Alcorão ' + v.ref; });
+        document.querySelectorAll('.verse-ar').forEach(function (el) { el.textContent = v.ar; });
+        document.querySelectorAll('.verse-pt').forEach(function (el) { el.textContent = '\u201C' + v.pt + '\u201D'; });
+        document.querySelectorAll('.verse-feed-quote').forEach(function (el) { el.textContent = '\u201C' + v.pt + '\u201D'; });
+        document.querySelectorAll('.verse-feed-ref').forEach(function (el) { el.textContent = 'Alcorão ' + v.ref; });
+        return v;
+      }
+
+      applyVerse();
+      setInterval(applyVerse, 60000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) applyVerse();
+      });
+
+      // Hook para testes automatizados (determinismo por data)
+      window.__alansarVerse = { apply: applyVerse, applyAt: applyVerse, indexForDate: indexForDate, poolSize: POOL.length };
     })();
   </script>
 
