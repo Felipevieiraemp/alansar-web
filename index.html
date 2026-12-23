@@ -75,6 +75,8 @@
     .star-btn:hover { transform: scale(1.15); }
     .star-on { color: #FECE57; }
     .feed-post { transition: opacity .2s ease; }
+    /* Cormorant Garamond usa dígitos old-style por padrão; stats precisam de algarismos corriqueiros (lining) */
+    .stat-num { font-variant-numeric: lining-nums tabular-nums; }
   </style>
 </head>
 
@@ -166,15 +168,15 @@
       <!-- Mini stats -->
       <div class="mt-12 grid grid-cols-3 gap-3 max-w-xl mx-auto text-center">
         <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
-          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">5</div>
+          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">5</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">orações diárias</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
-          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">114</div>
+          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">114</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">suratas</div>
         </div>
         <div class="rounded-2xl bg-white/5 border border-white/10 px-3 py-4">
-          <div class="font-display font-bold text-2xl sm:text-3xl text-gold-light">4</div>
+          <div class="stat-num font-display font-bold text-2xl sm:text-3xl text-gold-light">4</div>
           <div class="text-[11px] uppercase tracking-wider text-white/70 mt-1">módulos de árabe</div>
         </div>
       </div>
