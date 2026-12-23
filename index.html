@@ -198,23 +198,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </div>
 
               <div class="grid grid-cols-5 gap-gutter-sm">
-                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                <div data-prayer="fajr" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Fajr</span>
                   <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">04:32</span>
                 </div>
-                <div class="rounded-md bg-light-surface-variant border border-light-primary p-3 flex flex-col items-center gap-gutter-xs">
+                <div data-prayer="dhuhr" class="rounded-md bg-light-surface-variant border border-light-primary p-3 flex flex-col items-center gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Dhuhr</span>
                   <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-primary tabular-nums">12:28</span>
                 </div>
-                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                <div data-prayer="asr" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Asr</span>
                   <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">16:04</span>
                 </div>
-                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                <div data-prayer="maghrib" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Maghrib</span>
                   <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">19:22</span>
                 </div>
-                <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
+                <div data-prayer="isha" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3 flex flex-col items-center gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Isha</span>
                   <span data-design-text-token="title-lg" class="font-mono text-title-lg text-light-on-surface tabular-nums">20:48</span>
                 </div>
@@ -616,23 +616,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </div>
 
           <div class="grid grid-cols-3 gap-gutter-xs">
-            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
+            <div data-prayer="fajr" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Fajr</span>
               <span data-design-text-token="title-md" class="font-mono text-title-md text-light-on-surface tabular-nums">04:32</span>
             </div>
-            <div class="rounded-md bg-light-surface-variant border border-light-primary p-2.5 flex flex-col items-center gap-0.5">
+            <div data-prayer="dhuhr" class="rounded-md bg-light-surface-variant border border-light-primary p-2.5 flex flex-col items-center gap-0.5">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Dhuhr</span>
               <span data-design-text-token="title-md" class="font-mono text-title-md text-light-primary tabular-nums">12:28</span>
             </div>
-            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
+            <div data-prayer="asr" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Asr</span>
               <span data-design-text-token="title-md" class="font-mono text-title-md text-light-on-surface tabular-nums">16:04</span>
             </div>
-            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
+            <div data-prayer="maghrib" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Maghrib</span>
               <span data-design-text-token="title-md" class="font-mono text-title-md text-light-on-surface tabular-nums">19:22</span>
             </div>
-            <div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
+            <div data-prayer="isha" class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-2.5 flex flex-col items-center gap-0.5">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Isha</span>
               <span data-design-text-token="title-md" class="font-mono text-title-md text-light-on-surface tabular-nums">20:48</span>
             </div>
@@ -984,6 +984,81 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           btn.classList.toggle('text-light-on-primary', !active);
         });
       });
+    })();
+  </script>
+
+  <script>
+    // Marca dinamicamente a oração já realizada, no fuso de Porto Alegre (America/Sao_Paulo).
+    // 04:32 Fajr -> 12:28 Dhuhr -> 16:04 Asr -> 19:22 Maghrib -> 20:48 Isha.
+    // Antes do Fajr, marca a Isha da noite anterior. Reavalia a cada 30s e ao voltar visível.
+    (function () {
+      var PRAYERS = [
+        { id: 'fajr', minutes: 4 * 60 + 32 },
+        { id: 'dhuhr', minutes: 12 * 60 + 28 },
+        { id: 'asr', minutes: 16 * 60 + 4 },
+        { id: 'maghrib', minutes: 19 * 60 + 22 },
+        { id: 'isha', minutes: 20 * 60 + 48 }
+      ];
+
+      function minutesNowSaoPaulo() {
+        var parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'America/Sao_Paulo',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        var h = 0;
+        var m = 0;
+        parts.forEach(function (p) {
+          if (p.type === 'hour') h = parseInt(p.value, 10) % 24;
+          if (p.type === 'minute') m = parseInt(p.value, 10);
+        });
+        return h * 60 + m;
+      }
+
+      function activePrayerId(minutes) {
+        var active = 'isha'; // antes do Fajr: Isha da noite anterior
+        PRAYERS.forEach(function (p) {
+          if (minutes >= p.minutes) active = p.id;
+        });
+        return active;
+      }
+
+      function markPrayers(minutesOverride) {
+        var minutes = typeof minutesOverride === 'number' ? minutesOverride : minutesNowSaoPaulo();
+        var active = activePrayerId(minutes);
+        document.querySelectorAll('[data-prayer]').forEach(function (tile) {
+          var isActive = tile.getAttribute('data-prayer') === active;
+          var spans = tile.querySelectorAll('span');
+          tile.classList.toggle('bg-light-surface-variant', isActive);
+          tile.classList.toggle('bg-light-surface-container-low', !isActive);
+          tile.classList.toggle('border-light-primary', isActive);
+          tile.classList.toggle('border-light-outline-variant', !isActive);
+          if (isActive) {
+            tile.setAttribute('aria-current', 'true');
+          } else {
+            tile.removeAttribute('aria-current');
+          }
+          if (spans[0]) {
+            spans[0].classList.toggle('text-light-primary', isActive);
+            spans[0].classList.toggle('text-light-on-surface-variant', !isActive);
+          }
+          if (spans[1]) {
+            spans[1].classList.toggle('text-light-primary', isActive);
+            spans[1].classList.toggle('text-light-on-surface', !isActive);
+          }
+        });
+        return active;
+      }
+
+      markPrayers();
+      setInterval(markPrayers, 30000);
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden) markPrayers();
+      });
+
+      // Hook para testes automatizados (verificação de fronteiras de horário)
+      window.__alansarPrayers = { mark: markPrayers, active: activePrayerId };
     })();
   </script>
 
