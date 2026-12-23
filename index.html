@@ -284,14 +284,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
             <!-- Comemorações Islâmicas (calendário Hijri) — colapsável (toggle maximizar/minimizar) -->
             <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col">
-              <button id="commem-toggle-desktop" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="true" aria-controls="commem-body-desktop">
+              <button id="commem-toggle-desktop" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="false" aria-controls="commem-body-desktop">
                 <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</span>
                 <span class="flex items-center gap-gutter-xs shrink-0">
                   <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
                   <span class="commem-chevron material-symbols-outlined text-title-md text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_more</span>
                 </span>
               </button>
-              <div id="commem-body-desktop" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 1fr;">
+              <div id="commem-body-desktop" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 0fr;">
                 <div class="overflow-hidden min-h-0">
                   <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
                     <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
@@ -714,14 +714,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <!-- Comemorações Islâmicas (calendário Hijri) — colapsável (toggle maximizar/minimizar) -->
         <div data-component-id="card-commemorations" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col">
-          <button id="commem-toggle-mobile" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="true" aria-controls="commem-body-mobile">
+          <button id="commem-toggle-mobile" type="button" class="commem-toggle w-full flex items-center justify-between gap-gutter-sm rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary" aria-expanded="false" aria-controls="commem-body-mobile">
             <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Comemorações Islâmicas</span>
             <span class="flex items-center gap-gutter-xs shrink-0">
               <span class="hijri-year font-mono text-mono-sm text-light-on-surface-variant tabular-nums">—</span>
               <span class="commem-chevron material-symbols-outlined text-title-md text-light-on-surface-variant transition-transform duration-state-change" aria-hidden="true">expand_more</span>
             </span>
           </button>
-          <div id="commem-body-mobile" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 1fr;">
+          <div id="commem-body-mobile" class="commem-body grid transition-[grid-template-rows] duration-surface-enter ease-surface-enter" style="grid-template-rows: 0fr;">
             <div class="overflow-hidden min-h-0">
               <div class="flex flex-col gap-gutter-sm pt-gutter-sm">
                 <p class="hijri-today font-body text-body-md text-light-on-surface-variant">—</p>
@@ -1234,8 +1234,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       // Toggle maximizar/minimizar (estado persistido em localStorage, compartilhado entre os layouts)
       var LS_KEY = 'alansar-commem-collapsed';
-      var open = true;
-      try { open = localStorage.getItem(LS_KEY) !== '1'; } catch (e) {}
+      var open = false; // default minimizado; LS '0' = expandido, '1' ou ausente = colapsado
+      try { open = localStorage.getItem(LS_KEY) === '0'; } catch (e) {}
 
       function applyToggle() {
         document.querySelectorAll('.commem-toggle').forEach(function (btn) {
