@@ -626,6 +626,42 @@ async function handleSheikhListPosts(req, res) {
   });
 }
 
+// GET /api/sheikh/videos — lista os vídeos do Sheikh autenticado (todos os status).
+
+async function handleSheikhListVideos(req, res) {
+  const { sheikh } = await requireSheikh(req);
+  const rows = await pool.query(
+    `SELECT v.id, v.title, v.description, v.video_url, v.cover_url, v.duration_seconds, v.status, v.created_at,
+            (SELECT COUNT(*) FROM likes l WHERE l.target_type = 'video' AND l.target_id = v.id)::int AS likes,
+            (SELECT COUNT(*) FROM ratings r WHERE r.target_type = 'video' AND r.target_id = v.id)::int AS rating_count
+     FROM videos v
+     WHERE v.sheikh_id = $1
+     ORDER BY v.created_at DESC, v.id DESC
+     LIMIT 100`,
+    [sheikh.id]
+  );
+  sendJson(res, 200, {
+    ok: true,
+    videos: rows.rows.map((row) => {
+      const canonical = parseYouTubeUrl(row.video_url);
+      const videoId = canonical ? canonical.slice('https://www.youtube.com/watch?v='.length) : null;
+      return {
+        id: Number(row.id),
+        title: row.title,
+        description: row.description,
+        video_url: canonical || row.video_url,
+        video_id: videoId,
+        cover_url: row.cover_url || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null),
+        duration_seconds: row.duration_seconds,
+        status: row.status,
+        created_at: row.created_at,
+        likes: row.likes,
+        rating_count: row.rating_count,
+      };
+    }),
+  });
+}
+
 // Atualiza os dados do cartão público do Sheikh: nome, bio, foto, WhatsApp, grupo e Pix (+tipo da chave).
 async function handleSheikhUpdateProfile(req, res) {
   if (!rateLimit(`sheikh-profile:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
@@ -864,6 +900,7 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && path === '/api/public/sheikh') return await handlePublicSheikh(req, res);
     if (req.method === 'GET' && path === '/api/public/posts') return await handlePublicPosts(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/posts') return await handleSheikhListPosts(req, res);
+    if (req.method === 'GET' && path === '/api/sheikh/videos') return await handleSheikhListVideos(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/me') return await handleSheikhMe(req, res);
     if (req.method === 'PUT' && path === '/api/sheikh/profile') return await handleSheikhUpdateProfile(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/stats') return await handleSheikhStats(req, res);

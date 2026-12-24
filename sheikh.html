@@ -428,7 +428,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-4 border-b border-light-outline-variant">
           <div class="flex flex-col">
             <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Minhas Publicações</h2>
-            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts escritos publicados pela sua conta, com status e engajamento</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts e vídeos publicados pela sua conta, com status e engajamento</p>
           </div>
           <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">description</span>
         </header>
@@ -615,7 +615,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <header class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
           <div class="flex flex-col">
             <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Minhas Publicações</h2>
-            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts escritos da sua conta</p>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts e vídeos da sua conta</p>
           </div>
           <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">description</span>
         </header>
@@ -988,24 +988,65 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         '</div>';
       }
 
+      function videoListItemHtml(video) {
+        var status = POST_STATUS_LABELS[video.status] || video.status || '';
+        var d = new Date(video.created_at);
+        var date = isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        var descExcerpt = String(video.description || '');
+        if (descExcerpt.length > 140) descExcerpt = descExcerpt.slice(0, 140).trimEnd() + '…';
+        var duration = video.duration_seconds
+          ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0 inline-flex items-center gap-1">' +
+              '<span class="material-symbols-outlined text-label-md" aria-hidden="true">schedule</span>' + esc(formatDuration(video.duration_seconds)) + '</span>'
+          : '';
+        var link = video.video_url
+          ? '<a href="' + esc(video.video_url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline shrink-0">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>' + (video.video_id ? 'YouTube' : 'Vídeo') + '</a>'
+          : '';
+        var engagement = (video.likes || video.rating_count)
+          ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">' +
+              (video.likes ? '<span class="material-symbols-outlined text-label-md align-middle" aria-hidden="true">favorite</span> ' + video.likes : '') +
+              (video.rating_count ? ' · <span class="material-symbols-outlined text-label-md align-middle" aria-hidden="true">star</span> ' + video.rating_count : '') +
+            '</span>'
+          : '';
+        return '<div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-gutter-xs">' +
+          '<div class="flex items-center justify-between gap-gutter-sm">' +
+            '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">' + esc(video.title) + '</span>' +
+            '<span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm shrink-0">' + esc(status) + '</span>' +
+          '</div>' +
+          (descExcerpt ? '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">' + esc(descExcerpt) + '</span>' : '') +
+          '<div class="flex items-center gap-gutter-sm flex-wrap pt-1">' +
+            '<span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm shrink-0">Vídeo</span>' +
+            (date ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0">' + esc(date) + '</span>' : '') +
+            duration + engagement + link +
+          '</div>' +
+        '</div>';
+      }
+
       async function loadPosts() {
         var lists = [$('sheikh-posts-list'), $('m-sheikh-posts-list')];
         try {
-          var data = await api('/api/sheikh/posts');
-          var posts = (data && data.posts) || [];
+          var results = await Promise.all([
+            api('/api/sheikh/posts').catch(function () { return null; }),
+            api('/api/sheikh/videos').catch(function () { return null; }),
+          ]);
+          if (!results[0] && !results[1]) throw new Error('ambas as consultas falharam');
+          var items = [];
+          ((results[0] && results[0].posts) || []).forEach(function (post) { items.push({ kind: 'post', item: post }); });
+          ((results[1] && results[1].videos) || []).forEach(function (video) { items.push({ kind: 'video', item: video }); });
+          items.sort(function (a, b) { return new Date(b.item.created_at) - new Date(a.item.created_at); });
           lists.forEach(function (list) {
             if (!list) return;
             list.textContent = '';
-            if (!posts.length) {
+            if (!items.length) {
               var empty = document.createElement('p');
               empty.className = 'font-label text-label-sm text-light-on-surface-variant px-1 py-2';
               empty.textContent = 'Nenhuma publicação ainda. Use o compositor acima para publicar.';
               list.appendChild(empty);
               return;
             }
-            posts.forEach(function (post) {
+            items.forEach(function (entry) {
               var item = document.createElement('div');
-              item.innerHTML = postListItemHtml(post);
+              item.innerHTML = entry.kind === 'video' ? videoListItemHtml(entry.item) : postListItemHtml(entry.item);
               list.appendChild(item.firstChild);
             });
           });
@@ -1408,6 +1449,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           $('video-placeholder-icon').classList.remove('hidden');
           loadStats();
           loadTeam();
+          loadPosts();
         } catch (err) {
           setFeedback(feedbackEl, err.message || 'Não foi possível publicar o vídeo.', 'error');
         } finally {
@@ -1512,6 +1554,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           $('m-video-placeholder-icon').classList.remove('hidden');
           loadStats();
           loadTeam();
+          loadPosts();
         } catch (err) {
           setFeedback(feedbackEl, err.message || 'Não foi possível publicar o vídeo.', 'error');
         } finally {
