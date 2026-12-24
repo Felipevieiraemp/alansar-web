@@ -1,9 +1,12 @@
 // API de autenticação — Al Ansar Centro Islâmico de POA
-// Rotas: POST /api/auth/signup | POST /api/auth/login | GET /api/auth/me | POST /api/auth/logout | GET /api/health
+// Rotas: POST /api/auth/signup | POST /api/auth/login | GET /api/auth/me | POST /api/auth/logout
+//        POST /api/auth/forgot-password | POST /api/auth/reset-password | GET /api/health
 import http from 'node:http';
+import crypto from 'node:crypto';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import nodemailer from 'nodemailer';
 
 const PORT = Number(process.env.PORT || 3000);
 const DB_HOST = process.env.DB_HOST || 't3p8aiqyr0onoqukn1mgxurw';
@@ -16,6 +19,13 @@ const SESSION_DAYS = 7;
 const COOKIE_NAME = 'alansar_session';
 const BCRYPT_ROUNDS = 10;
 const BODY_LIMIT = 64 * 1024;
+const RESET_TTL_MINUTES = 30;
+const SMTP_HOST = process.env.SMTP_HOST || '';
+const SMTP_PORT = Number(process.env.SMTP_PORT || 587);
+const SMTP_USER = process.env.SMTP_USER || '';
+const SMTP_PASS = process.env.SMTP_PASS || '';
+const SMTP_FROM = process.env.SMTP_FROM || SMTP_USER;
+const APP_URL = (process.env.APP_URL || 'http://212.85.20.104:8083').replace(/\/+$/, '');
 
 if (!DB_PASSWORD) { console.error('[api] DB_PASSWORD é obrigatório'); process.exit(1); }
 if (!JWT_SECRET) { console.error('[api] JWT_SECRET é obrigatório'); process.exit(1); }
@@ -188,6 +198,140 @@ function handleLogout(req, res) {
   sendJson(res, 200, { ok: true });
 }
 
+// ---------------------------------------------------------------- recuperação de senha
+const TOKEN_RE = /^[a-f0-9]{32,128}$/i;
+
+function hashToken(token) {
+  return crypto.createHash('sha256').update(token).digest('hex');
+}
+
+let mailer = null;
+function getMailer() {
+  if (!SMTP_HOST) return null;
+  if (!mailer) {
+    mailer = nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_PORT === 465,
+      auth: SMTP_USER ? { user: SMTP_USER, pass: SMTP_PASS } : undefined,
+    });
+  }
+  return mailer;
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function sendRecoveryEmail(email, name, link) {
+  const transport = getMailer();
+  if (!transport) {
+    console.warn('[api] SMTP não configurado — link de recuperação NÃO enviado para', email);
+    return false;
+  }
+  const firstName = escapeHtml((name || '').trim().split(' ')[0] || 'irmão(ã)');
+  const safeLink = escapeHtml(link);
+  const text = `Assalamu alaikum ${firstName},\n\nRecebemos um pedido para redefinir sua senha na Al Ansar.\n\nAcesse o link abaixo para criar uma nova senha (válido por ${RESET_TTL_MINUTES} minutos):\n${link}\n\nSe você não pediu, ignore este e-mail — sua senha permanece a mesma.\n\n— Al Ansar Centro Islâmico de Porto Alegre`;
+  const html = `<!DOCTYPE html><html lang="pt-BR"><body style="margin:0;padding:24px;background:#FBF9F5;font-family:Arial,Helvetica,sans-serif;color:#1B1C1A;">
+<div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #BFC9C2;border-radius:16px;padding:32px;">
+<p style="font-size:13px;font-weight:700;color:#00412F;margin:0;">Al Ansar • Centro Islâmico de Porto Alegre</p>
+<h1 style="font-size:22px;margin:12px 0 8px;">Recuperação de senha</h1>
+<p style="font-size:15px;line-height:22px;color:#3F4944;margin:0;">Assalamu alaikum ${firstName}. Recebemos um pedido para redefinir sua senha. Clique no botão abaixo para criar uma nova senha. O link expira em ${RESET_TTL_MINUTES} minutos.</p>
+<a href="${safeLink}" style="display:inline-block;margin-top:20px;padding:12px 28px;background:#00412F;color:#FFFFFF;border-radius:9999px;text-decoration:none;font-size:14px;font-weight:700;">Criar nova senha</a>
+<p style="font-size:13px;color:#6F7974;margin-top:24px;">Se você não fez este pedido, ignore este e-mail — sua senha permanece a mesma.</p>
+</div></body></html>`;
+  await transport.sendMail({
+    from: `"Al Ansar" <${SMTP_FROM}>`,
+    to: email,
+    subject: 'Recuperação de senha — Al Ansar',
+    text,
+    html,
+  });
+  return true;
+}
+
+async function handleForgotPassword(req, res) {
+  if (!rateLimit(`forgot:${clientIp(req)}`, 5, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas tentativas. Aguarde alguns minutos.' });
+  }
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  if (!EMAIL_RE.test(email) || email.length > 255) {
+    return sendJson(res, 422, { error: 'email_invalido', message: 'Informe um e-mail válido.' });
+  }
+
+  const found = await pool.query('SELECT id, name FROM users WHERE email = $1 AND is_active = true', [email]);
+  if (found.rowCount > 0) {
+    const user = found.rows[0];
+    const token = crypto.randomBytes(24).toString('hex');
+    await pool.query(
+      'INSERT INTO password_reset_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, now() + make_interval(mins => $3::int))',
+      [user.id, hashToken(token), RESET_TTL_MINUTES]
+    );
+    const link = `${APP_URL}/conta.html#reset-token=${token}`;
+    try {
+      await sendRecoveryEmail(email, user.name, link);
+    } catch (err) {
+      console.error('[api] falha ao enviar e-mail de recuperação:', err.message);
+    }
+  }
+  // Resposta idêntica exista ou não o e-mail cadastrado (evita enumeração de usuários)
+  sendJson(res, 200, { ok: true, message: 'Se este e-mail estiver cadastrado, enviaremos um link de recuperação em instantes. Verifique também a caixa de spam.' });
+}
+
+async function handleResetPassword(req, res) {
+  if (!rateLimit(`reset:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas tentativas. Aguarde alguns minutos.' });
+  }
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const token = typeof body.token === 'string' ? body.token.trim() : '';
+  const password = typeof body.password === 'string' ? body.password : '';
+  if (!TOKEN_RE.test(token)) {
+    return sendJson(res, 400, { error: 'token_invalido', message: 'Link de recuperação inválido. Solicite um novo.' });
+  }
+  if (password.length < 8 || password.length > 72) {
+    return sendJson(res, 422, { error: 'senha_invalida', message: 'A nova senha deve ter no mínimo 8 caracteres.' });
+  }
+
+  const tokenHash = hashToken(token);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const found = await client.query(
+      'SELECT id, user_id, expires_at, used_at FROM password_reset_tokens WHERE token_hash = $1 FOR UPDATE',
+      [tokenHash]
+    );
+    if (found.rowCount === 0) {
+      await client.query('ROLLBACK');
+      return sendJson(res, 400, { error: 'token_invalido', message: 'Link de recuperação inválido. Solicite um novo.' });
+    }
+    const row = found.rows[0];
+    if (row.used_at) {
+      await client.query('ROLLBACK');
+      return sendJson(res, 400, { error: 'token_usado', message: 'Este link já foi usado. Solicite um novo.' });
+    }
+    if (new Date(row.expires_at).getTime() < Date.now()) {
+      await client.query('ROLLBACK');
+      return sendJson(res, 400, { error: 'token_expirado', message: 'Este link expirou. Solicite um novo.' });
+    }
+    const hash = await bcrypt.hash(password, BCRYPT_ROUNDS);
+    await client.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, row.user_id]);
+    // invalida todos os tokens pendentes do usuário (inclusive o recém-usado)
+    await client.query('UPDATE password_reset_tokens SET used_at = now() WHERE user_id = $1 AND used_at IS NULL', [row.user_id]);
+    await client.query('COMMIT');
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw err;
+  } finally {
+    client.release();
+  }
+  sendJson(res, 200, { ok: true, message: 'Senha redefinida com sucesso. Faça login com a nova senha.' });
+}
+
 function handleHealth(req, res) {
   sendJson(res, 200, { ok: true, service: 'alansar-auth-api' });
 }
@@ -202,6 +346,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/auth/login') return await handleLogin(req, res);
     if (req.method === 'GET' && path === '/api/auth/me') return handleMe(req, res);
     if (req.method === 'POST' && path === '/api/auth/logout') return handleLogout(req, res);
+    if (req.method === 'POST' && path === '/api/auth/forgot-password') return await handleForgotPassword(req, res);
+    if (req.method === 'POST' && path === '/api/auth/reset-password') return await handleResetPassword(req, res);
     sendJson(res, 404, { error: 'nao_encontrado' });
   } catch (err) {
     console.error('[api] erro:', err);

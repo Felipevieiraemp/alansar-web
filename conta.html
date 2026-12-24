@@ -204,7 +204,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="col-span-6">
           <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-8 flex flex-col gap-gutter-lg">
             <!-- Tab Switcher: Entrar / Criar conta -->
-            <div class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant" role="tablist" aria-label="Modo de acesso">
+            <div id="tab-switcher" class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant" role="tablist" aria-label="Modo de acesso">
               <button id="tab-login" type="button" role="tab" aria-selected="true" class="py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg transition-colors duration-state-change">
                 <span data-design-text-token="label-lg">Entrar</span>
               </button>
@@ -265,6 +265,92 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </button>
             </form>
 
+            <!-- Recuperação de senha (oculto por padrão) -->
+            <form id="form-recover" class="hidden flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_reset</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Recuperar senha</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Enviaremos um link de recuperação para o seu e-mail.</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="recover-email" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">E-mail da conta</label>
+                <input id="recover-email" type="email" placeholder="seuemail@exemplo.com.br" class="w-full px-4 py-3 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              </div>
+
+              <button id="btn-recover-submit" type="submit" class="mt-2 w-full inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Enviar link de recuperação</span>
+              </button>
+
+              <button id="btn-recover-back" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg">Voltar para o login</span>
+              </button>
+            </form>
+
+            <!-- Confirmação de envio (oculta por padrão) -->
+            <div id="recover-sent" class="hidden flex-col gap-gutter-md">
+              <div class="flex items-start gap-gutter-sm">
+                <span class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">mark_email_read</span>
+                </span>
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Verifique seu e-mail</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Se <strong id="recover-sent-email" class="font-title text-light-on-surface"></strong> estiver cadastrado, você receberá um link de recuperação em instantes. O link expira em 30 minutos — verifique também a caixa de spam.</span>
+                </div>
+              </div>
+              <button id="btn-recover-sent-back" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg">Voltar para o login</span>
+              </button>
+            </div>
+
+            <!-- Criar nova senha (via link do e-mail #reset-token=) -->
+            <form id="form-reset" class="hidden flex-col gap-gutter-md">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="w-10 h-10 rounded-full bg-light-surface-variant text-light-primary flex items-center justify-center shrink-0">
+                  <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock_open</span>
+                </span>
+                <div class="flex flex-col">
+                  <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Criar nova senha</span>
+                  <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Escolha uma nova senha para a sua conta.</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="reset-pass" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nova senha</label>
+                <div class="relative">
+                  <input id="reset-pass" type="password" placeholder="Mínimo de 8 caracteres" class="w-full px-4 py-3 pr-12 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                  <button type="button" data-target="reset-pass" aria-label="Mostrar ou ocultar senha" class="toggle-pass absolute right-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-primary">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <label for="reset-pass-confirm" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Confirmar nova senha</label>
+                <div class="relative">
+                  <input id="reset-pass-confirm" type="password" placeholder="Repita a nova senha" class="w-full px-4 py-3 pr-12 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                  <button type="button" data-target="reset-pass-confirm" aria-label="Mostrar ou ocultar senha" class="toggle-pass absolute right-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant hover:text-light-primary">
+                    <span class="material-symbols-outlined text-title-md" aria-hidden="true">visibility</span>
+                  </button>
+                </div>
+              </div>
+
+              <button id="btn-reset-submit" type="submit" class="mt-2 w-full inline-flex items-center justify-center gap-gutter-sm px-6 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Redefinir senha</span>
+              </button>
+
+              <button id="btn-reset-back" type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs font-label text-label-lg text-light-primary hover:underline">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">arrow_back</span>
+                <span data-design-text-token="label-lg">Voltar para o login</span>
+              </button>
+            </form>
+
             <p id="auth-feedback" role="status" aria-live="polite" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">
               Acesso 100% gratuito para toda a comunidade de Porto Alegre e visitantes.
             </p>
@@ -315,7 +401,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
       <!-- Auth Card -->
       <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 flex flex-col gap-gutter-md">
-        <div class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant" role="tablist">
+        <div id="m-tab-switcher" class="grid grid-cols-2 p-1 rounded-full bg-light-surface-container-low border border-light-outline-variant" role="tablist">
           <button id="m-tab-login" type="button" role="tab" aria-selected="true" class="py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm">
             <span data-design-text-token="label-sm">Entrar</span>
           </button>
@@ -364,6 +450,51 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <button id="m-btn-signup" type="submit" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
             <span data-design-text-token="label-lg">Criar conta gratuita</span>
           </button>
+        </form>
+
+        <!-- Recuperação de senha (oculta por padrão) -->
+        <form id="m-form-recover" class="hidden flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Recuperar senha</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Enviaremos um link de recuperação para o seu e-mail.</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-recover-email" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">E-mail da conta</label>
+            <input id="m-recover-email" type="email" placeholder="seuemail@exemplo.com.br" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <button id="m-btn-recover-submit" type="submit" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Enviar link de recuperação</span>
+          </button>
+          <button id="m-btn-recover-back" type="button" class="w-full py-2 rounded-full text-light-primary font-label text-label-sm">Voltar para o login</button>
+        </form>
+
+        <!-- Confirmação de envio (oculta por padrão) -->
+        <div id="m-recover-sent" class="hidden flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Verifique seu e-mail</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Se <strong id="m-recover-sent-email" class="font-title text-light-on-surface"></strong> estiver cadastrado, você receberá um link de recuperação em instantes. O link expira em 30 minutos — verifique também a caixa de spam.</span>
+          </div>
+          <button id="m-btn-recover-sent-back" type="button" class="w-full py-2 rounded-full text-light-primary font-label text-label-sm">Voltar para o login</button>
+        </div>
+
+        <!-- Criar nova senha (via link do e-mail #reset-token=) -->
+        <form id="m-form-reset" class="hidden flex-col gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Criar nova senha</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Escolha uma nova senha para a sua conta.</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reset-pass" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Nova senha</label>
+            <input id="m-reset-pass" type="password" placeholder="Mínimo de 8 caracteres" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <label for="m-reset-pass-confirm" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Confirmar nova senha</label>
+            <input id="m-reset-pass-confirm" type="password" placeholder="Repita a nova senha" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <button id="m-btn-reset-submit" type="submit" class="w-full py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+            <span data-design-text-token="label-lg">Redefinir senha</span>
+          </button>
+          <button id="m-btn-reset-back" type="button" class="w-full py-2 rounded-full text-light-primary font-label text-label-sm">Voltar para o login</button>
         </form>
 
         <p id="m-auth-feedback" role="status" aria-live="polite" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant text-center">
@@ -444,19 +575,58 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return 'Não foi possível concluir agora. Tente novamente.';
       }
 
+      // ---------------------------------------------------------------- link de recuperação (#reset-token=)
+      var RESET_TOKEN_RE = /^#reset-token=([a-f0-9]{32,128})$/i;
+
+      function getResetTokenFromHash() {
+        var m = (window.location.hash || '').match(RESET_TOKEN_RE);
+        return m ? m[1] : null;
+      }
+
+      function clearResetTokenFromHash() {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        } else {
+          window.location.hash = '';
+        }
+      }
+
       // ================================================================
       // Layout DESKTOP
       // ================================================================
       var tabLogin = $('tab-login');
       var tabSignup = $('tab-signup');
+      var tabSwitcher = $('tab-switcher');
       var formLogin = $('form-login');
       var formSignup = $('form-signup');
+      var recoverForm = $('form-recover');
+      var recoverSent = $('recover-sent');
+      var resetForm = $('form-reset');
       var feedback = $('auth-feedback');
       var sessionBox = $('auth-session');
       var sessionName = $('auth-session-name');
       var sessionLogout = $('auth-session-logout');
 
+      var desktopIsSignup = false;
+      var desktopView = 'auth'; // 'auth' | 'recover' | 'sent' | 'reset'
+
+      function applyDesktopView() {
+        var isAuth = desktopView === 'auth';
+        tabSwitcher.classList.toggle('hidden', !isAuth);
+        formLogin.classList.toggle('hidden', !(isAuth && !desktopIsSignup));
+        formLogin.classList.toggle('flex', isAuth && !desktopIsSignup);
+        formSignup.classList.toggle('hidden', !(isAuth && desktopIsSignup));
+        formSignup.classList.toggle('flex', isAuth && desktopIsSignup);
+        recoverForm.classList.toggle('hidden', desktopView !== 'recover');
+        recoverForm.classList.toggle('flex', desktopView === 'recover');
+        recoverSent.classList.toggle('hidden', desktopView !== 'sent');
+        recoverSent.classList.toggle('flex', desktopView === 'sent');
+        resetForm.classList.toggle('hidden', desktopView !== 'reset');
+        resetForm.classList.toggle('flex', desktopView === 'reset');
+      }
+
       function switchTab(isLogin) {
+        desktopIsSignup = !isLogin;
         tabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
         tabSignup.setAttribute('aria-selected', isLogin ? 'false' : 'true');
 
@@ -468,14 +638,81 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         tabSignup.classList.toggle('text-light-on-primary', !isLogin);
         tabSignup.classList.toggle('text-light-on-surface-variant', isLogin);
 
-        formLogin.classList.toggle('hidden', !isLogin);
-        formLogin.classList.toggle('flex', isLogin);
-        formSignup.classList.toggle('hidden', isLogin);
-        formSignup.classList.toggle('flex', !isLogin);
+        desktopView = 'auth';
+        applyDesktopView();
+      }
+
+      function backToLoginDesktop() {
+        switchTab(true);
+        setFeedback(feedback, 'Acesso gratuito para toda a comunidade.', 'info');
       }
 
       if (tabLogin) tabLogin.addEventListener('click', function () { switchTab(true); });
       if (tabSignup) tabSignup.addEventListener('click', function () { switchTab(false); });
+
+      // ---------------------------------------------------------------- recuperação (desktop)
+      var recoverLink = document.querySelector('#layout-desktop a[href="#recuperar"]');
+      if (recoverLink) recoverLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        desktopView = 'recover';
+        applyDesktopView();
+        setFeedback(feedback, 'Informe o e-mail da conta para receber o link de recuperação.', 'info');
+        var prefill = $('login-email');
+        if (prefill && prefill.value.trim()) $('recover-email').value = prefill.value.trim();
+      });
+
+      var btnRecoverBack = $('btn-recover-back');
+      if (btnRecoverBack) btnRecoverBack.addEventListener('click', backToLoginDesktop);
+
+      var btnSentBack = $('btn-recover-sent-back');
+      if (btnSentBack) btnSentBack.addEventListener('click', backToLoginDesktop);
+
+      if (recoverForm) recoverForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = $('recover-email').value.trim();
+        if (!EMAIL_RE.test(email)) { setFeedback(feedback, 'Informe um e-mail válido.', 'error'); return; }
+        var btn = $('btn-recover-submit');
+        setBusy(btn, true, 'Enviando…');
+        postAuth('/api/auth/forgot-password', { email: email }).then(function (res) {
+          setBusy(btn, false);
+          if (res.status === 200 && res.data.ok) {
+            $('recover-sent-email').textContent = email;
+            desktopView = 'sent';
+            applyDesktopView();
+            setFeedback(feedback, res.data.message || 'Link de recuperação enviado.', 'success');
+          } else {
+            setFeedback(feedback, friendlyError(res.data), 'error');
+          }
+        }).catch(function () {
+          setBusy(btn, false);
+          setFeedback(feedback, 'Erro de conexão. Tente novamente.', 'error');
+        });
+      });
+
+      if (resetForm) resetForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var token = getResetTokenFromHash();
+        var pass = $('reset-pass').value;
+        var confirm = $('reset-pass-confirm').value;
+        if (!token) { setFeedback(feedback, 'Link de recuperação inválido. Solicite um novo.', 'error'); return; }
+        if (pass.length < 8) { setFeedback(feedback, 'A nova senha deve ter no mínimo 8 caracteres.', 'error'); return; }
+        if (pass !== confirm) { setFeedback(feedback, 'As senhas não coincidem.', 'error'); return; }
+        var btn = $('btn-reset-submit');
+        setBusy(btn, true, 'Redefinindo…');
+        postAuth('/api/auth/reset-password', { token: token, password: pass }).then(function (res) {
+          setBusy(btn, false);
+          if (res.status === 200 && res.data.ok) {
+            setFeedback(feedback, res.data.message || 'Senha redefinida com sucesso.', 'success');
+            clearResetTokenFromHash();
+            switchTab(true);
+          } else {
+            setFeedback(feedback, friendlyError(res.data), 'error');
+          }
+        }).catch(function () {
+          setBusy(btn, false);
+          setFeedback(feedback, 'Erro de conexão. Tente novamente.', 'error');
+        });
+      });
 
       document.querySelectorAll('#layout-desktop .toggle-pass').forEach(function (btn) {
         btn.addEventListener('click', function () {
@@ -546,14 +783,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ================================================================
       var mTabLogin = $('m-tab-login');
       var mTabSignup = $('m-tab-signup');
+      var mTabSwitcher = $('m-tab-switcher');
       var mFormLogin = $('m-form-login');
       var mFormSignup = $('m-form-signup');
+      var mFormRecover = $('m-form-recover');
+      var mRecoverSent = $('m-recover-sent');
+      var mFormReset = $('m-form-reset');
       var mFeedback = $('m-auth-feedback');
       var mSessionBox = $('m-auth-session');
       var mSessionName = $('m-auth-session-name');
       var mSessionLogout = $('m-auth-session-logout');
 
+      var mobileIsSignup = false;
+      var mobileView = 'auth'; // 'auth' | 'recover' | 'sent' | 'reset'
+
+      function applyMobileView() {
+        var isAuth = mobileView === 'auth';
+        mTabSwitcher.classList.toggle('hidden', !isAuth);
+        mFormLogin.classList.toggle('hidden', !(isAuth && !mobileIsSignup));
+        mFormLogin.classList.toggle('flex', isAuth && !mobileIsSignup);
+        mFormSignup.classList.toggle('hidden', !(isAuth && mobileIsSignup));
+        mFormSignup.classList.toggle('flex', isAuth && mobileIsSignup);
+        mFormRecover.classList.toggle('hidden', mobileView !== 'recover');
+        mFormRecover.classList.toggle('flex', mobileView === 'recover');
+        mRecoverSent.classList.toggle('hidden', mobileView !== 'sent');
+        mRecoverSent.classList.toggle('flex', mobileView === 'sent');
+        mFormReset.classList.toggle('hidden', mobileView !== 'reset');
+        mFormReset.classList.toggle('flex', mobileView === 'reset');
+      }
+
       function switchMobileTab(isLogin) {
+        mobileIsSignup = !isLogin;
         mTabLogin.setAttribute('aria-selected', isLogin ? 'true' : 'false');
         mTabSignup.setAttribute('aria-selected', isLogin ? 'false' : 'true');
         mTabLogin.classList.toggle('bg-light-primary', isLogin);
@@ -562,14 +822,81 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         mTabSignup.classList.toggle('bg-light-primary', !isLogin);
         mTabSignup.classList.toggle('text-light-on-primary', !isLogin);
         mTabSignup.classList.toggle('text-light-on-surface-variant', isLogin);
-        mFormLogin.classList.toggle('hidden', !isLogin);
-        mFormLogin.classList.toggle('flex', isLogin);
-        mFormSignup.classList.toggle('hidden', isLogin);
-        mFormSignup.classList.toggle('flex', !isLogin);
+        mobileView = 'auth';
+        applyMobileView();
+      }
+
+      function backToLoginMobile() {
+        switchMobileTab(true);
+        setFeedback(mFeedback, 'Acesso gratuito para toda a comunidade.', 'info');
       }
 
       if (mTabLogin) mTabLogin.addEventListener('click', function () { switchMobileTab(true); });
       if (mTabSignup) mTabSignup.addEventListener('click', function () { switchMobileTab(false); });
+
+      // ---------------------------------------------------------------- recuperação (mobile)
+      var mRecoverLink = document.querySelector('#layout-mobile a[href="#recuperar"]');
+      if (mRecoverLink) mRecoverLink.addEventListener('click', function (e) {
+        e.preventDefault();
+        mobileView = 'recover';
+        applyMobileView();
+        setFeedback(mFeedback, 'Informe o e-mail da conta para receber o link de recuperação.', 'info');
+        var prefill = $('m-login-email');
+        if (prefill && prefill.value.trim()) $('m-recover-email').value = prefill.value.trim();
+      });
+
+      var mBtnRecoverBack = $('m-btn-recover-back');
+      if (mBtnRecoverBack) mBtnRecoverBack.addEventListener('click', backToLoginMobile);
+
+      var mBtnSentBack = $('m-btn-recover-sent-back');
+      if (mBtnSentBack) mBtnSentBack.addEventListener('click', backToLoginMobile);
+
+      if (mFormRecover) mFormRecover.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var email = $('m-recover-email').value.trim();
+        if (!EMAIL_RE.test(email)) { setFeedback(mFeedback, 'Informe um e-mail válido.', 'error'); return; }
+        var btn = $('m-btn-recover-submit');
+        setBusy(btn, true, 'Enviando…');
+        postAuth('/api/auth/forgot-password', { email: email }).then(function (res) {
+          setBusy(btn, false);
+          if (res.status === 200 && res.data.ok) {
+            $('m-recover-sent-email').textContent = email;
+            mobileView = 'sent';
+            applyMobileView();
+            setFeedback(mFeedback, res.data.message || 'Link de recuperação enviado.', 'success');
+          } else {
+            setFeedback(mFeedback, friendlyError(res.data), 'error');
+          }
+        }).catch(function () {
+          setBusy(btn, false);
+          setFeedback(mFeedback, 'Erro de conexão. Tente novamente.', 'error');
+        });
+      });
+
+      if (mFormReset) mFormReset.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var token = getResetTokenFromHash();
+        var pass = $('m-reset-pass').value;
+        var confirm = $('m-reset-pass-confirm').value;
+        if (!token) { setFeedback(mFeedback, 'Link de recuperação inválido. Solicite um novo.', 'error'); return; }
+        if (pass.length < 8) { setFeedback(mFeedback, 'A nova senha deve ter no mínimo 8 caracteres.', 'error'); return; }
+        if (pass !== confirm) { setFeedback(mFeedback, 'As senhas não coincidem.', 'error'); return; }
+        var btn = $('m-btn-reset-submit');
+        setBusy(btn, true, 'Redefinindo…');
+        postAuth('/api/auth/reset-password', { token: token, password: pass }).then(function (res) {
+          setBusy(btn, false);
+          if (res.status === 200 && res.data.ok) {
+            setFeedback(mFeedback, res.data.message || 'Senha redefinida com sucesso.', 'success');
+            clearResetTokenFromHash();
+            switchMobileTab(true);
+          } else {
+            setFeedback(mFeedback, friendlyError(res.data), 'error');
+          }
+        }).catch(function () {
+          setBusy(btn, false);
+          setFeedback(mFeedback, 'Erro de conexão. Tente novamente.', 'error');
+        });
+      });
 
       if (mFormLogin) mFormLogin.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -646,7 +973,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           }
         });
 
-      if (window.location.hash === '#criar-conta') {
+      var initialResetToken = getResetTokenFromHash();
+      if (initialResetToken) {
+        desktopView = 'reset';
+        applyDesktopView();
+        mobileView = 'reset';
+        applyMobileView();
+      } else if (window.location.hash === '#criar-conta') {
         switchTab(false);
         switchMobileTab(false);
       }
