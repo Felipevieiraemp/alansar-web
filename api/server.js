@@ -479,7 +479,7 @@ async function handleSheikhTeam(req, res) {
 
 // ---------------------------------------------------------------- cartão público do Sheikh (página inicial)
 const PIX_KEY_TYPES = ['email', 'telefone', 'celular', 'cpf', 'cnpj', 'aleatoria'];
-const IMAGE_UPLOAD_URL_RE = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$/;
+const IMAGE_UPLOAD_URL_RE = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$/;
 
 // Dados públicos do Sheikh principal (ativo, menor id) para o cartão da página inicial. Não requer autenticação.
 async function handlePublicSheikh(req, res) {
