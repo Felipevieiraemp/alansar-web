@@ -628,6 +628,155 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   </div>
 
+  <!-- ============ Modais: editar / excluir publicação ============ -->
+  <style>
+    #modal-overlay { opacity: 0; transition: opacity 150ms cubic-bezier(0.3, 0, 1, 1); }
+    #modal-overlay.is-open { opacity: 1; }
+    .modal-panel { transform: translateY(10px) scale(0.97); opacity: 0; transition: transform 240ms cubic-bezier(0.2, 0, 0, 1), opacity 240ms cubic-bezier(0.2, 0, 0, 1); }
+    #modal-overlay.is-open .modal-panel { transform: none; opacity: 1; }
+  </style>
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[rgba(27,28,26,0.5)]" role="dialog" aria-modal="true">
+
+    <!-- Editar post -->
+    <div id="modal-edit-post" class="modal-panel hidden w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Editar post</h2>
+        <button type="button" aria-label="Fechar" class="modal-close-btn w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="form-edit-post" class="flex flex-col gap-gutter-md" novalidate>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-post-title" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Título</label>
+          <input id="edit-post-title" type="text" maxlength="200" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-post-cat" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Categoria</label>
+          <select id="edit-post-cat" class="w-full px-3 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            <option value="">Sem categoria</option>
+            <option>Surah</option>
+            <option>Hadit</option>
+            <option>Estudos</option>
+            <option>Arabe</option>
+          </select>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-post-body" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Texto</label>
+          <textarea id="edit-post-body" rows="4" maxlength="10000" class="w-full px-4 py-3 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Imagem do post</span>
+          <div class="rounded-DEFAULT border border-dashed border-light-outline-variant bg-light-surface-container-low p-4 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img id="edit-post-image-preview" alt="Prévia da imagem do post" class="w-20 h-14 rounded-sm object-cover border border-light-outline-variant hidden">
+              <span id="edit-post-image-placeholder" class="material-symbols-outlined text-title-lg text-light-outline shrink-0" aria-hidden="true">image</span>
+              <div class="flex flex-col min-w-0">
+                <span id="edit-post-image-name" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Nenhuma imagem</span>
+                <span id="edit-post-image-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">JPG, PNG ou WEBP até 8 MB</span>
+              </div>
+            </div>
+            <button id="edit-post-image-btn" type="button" class="shrink-0 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Trocar imagem</span>
+            </button>
+          </div>
+          <input id="edit-post-image-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-post-youtube" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do vídeo do YouTube <span class="text-light-on-surface-variant">(opcional)</span></label>
+          <input id="edit-post-youtube" type="url" maxlength="500" placeholder="Cole o link (ex: https://www.youtube.com/watch?v=...)" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-gutter-md">
+          <span id="edit-post-feedback" role="status" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">As alterações serão aplicadas imediatamente.</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="edit-post-cancel" type="button" class="modal-close-btn px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">Cancelar</button>
+            <button id="edit-post-save" type="submit" class="inline-flex items-center gap-gutter-xs px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span data-design-text-token="label-lg">Salvar</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Editar vídeo -->
+    <div id="modal-edit-video" class="modal-panel hidden w-full max-w-[560px] max-h-[85vh] overflow-y-auto rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
+      <header class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
+        <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Editar vídeo</h2>
+        <button type="button" aria-label="Fechar" class="modal-close-btn w-9 h-9 rounded-full flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </header>
+      <form id="form-edit-video" class="flex flex-col gap-gutter-md" novalidate>
+        <div class="grid grid-cols-3 gap-gutter-md">
+          <div class="col-span-2 flex flex-col gap-gutter-xs">
+            <label for="edit-video-title" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Título</label>
+            <input id="edit-video-title" type="text" maxlength="200" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          </div>
+          <div class="col-span-1 flex flex-col gap-gutter-xs">
+            <label for="edit-video-dur" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Duração</label>
+            <input id="edit-video-dur" type="text" placeholder="16:30" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary focus:ring-light-primary">
+          </div>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-video-desc" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Descrição curta</label>
+          <textarea id="edit-video-desc" rows="3" maxlength="2000" class="w-full px-4 py-3 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea>
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <label for="edit-video-youtube" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do vídeo do YouTube <span class="text-light-on-surface-variant">(alternativa ao arquivo)</span></label>
+          <input id="edit-video-youtube" type="url" maxlength="500" placeholder="Cole o link (ex: https://www.youtube.com/watch?v=...)" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-gutter-xs">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Arquivo de vídeo e capa</span>
+          <div class="rounded-DEFAULT border border-dashed border-light-outline-variant bg-light-surface-container-low p-4 flex items-center justify-between gap-gutter-md">
+            <div class="flex items-center gap-gutter-md min-w-0">
+              <img id="edit-video-cover-preview" alt="Capa do vídeo" class="w-20 h-14 rounded-sm object-cover border border-light-outline-variant hidden">
+              <span id="edit-video-placeholder-icon" class="material-symbols-outlined text-title-lg text-light-outline shrink-0" aria-hidden="true">videocam</span>
+              <div class="flex flex-col min-w-0">
+                <span id="edit-video-file-name" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">Nenhum vídeo selecionado</span>
+                <span id="edit-video-file-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">MP4 ou WEBM até 60 MB • capa gerada automaticamente</span>
+              </div>
+            </div>
+            <button id="edit-video-file-btn" type="button" class="shrink-0 px-4 py-2 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change">
+              <span data-design-text-token="label-sm">Selecionar vídeo</span>
+            </button>
+          </div>
+          <input id="edit-video-file-input" type="file" accept="video/mp4,video/webm" class="hidden">
+        </div>
+        <div class="pt-2 flex items-center justify-between gap-gutter-md">
+          <span id="edit-video-feedback" role="status" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">As alterações serão aplicadas imediatamente.</span>
+          <div class="flex items-center gap-gutter-sm">
+            <button id="edit-video-cancel" type="button" class="modal-close-btn px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">Cancelar</button>
+            <button id="edit-video-save" type="submit" class="inline-flex items-center gap-gutter-xs px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60 disabled:cursor-not-allowed">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+              <span data-design-text-token="label-lg">Salvar</span>
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Confirmar exclusão -->
+    <div id="modal-delete" class="modal-panel hidden w-full max-w-[440px] rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
+      <div class="flex items-start gap-gutter-md">
+        <span class="w-11 h-11 rounded-full bg-light-surface-variant text-light-error flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-title-lg" aria-hidden="true">delete_forever</span>
+        </span>
+        <div class="flex flex-col gap-gutter-xs min-w-0">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Excluir publicação</h2>
+          <p id="modal-delete-message" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Esta ação é permanente.</p>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-md">
+        <span id="modal-delete-feedback" role="status" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant"></span>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="modal-delete-cancel" type="button" class="modal-close-btn px-5 py-2.5 rounded-full bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">Cancelar</button>
+          <button id="modal-delete-confirm" type="button" class="px-5 py-2.5 rounded-full bg-light-error text-light-on-error font-label text-label-lg hover:opacity-90 transition-opacity duration-state-change disabled:opacity-60 disabled:cursor-not-allowed">Excluir definitivamente</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <script>
     (function () {
       'use strict';
@@ -956,6 +1105,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       // ---------------------------------------------------------------- minhas publicações
       var POST_STATUS_LABELS = { published: 'Publicado', draft: 'Rascunho', archived: 'Arquivado' };
 
+      // Botões Editar/Excluir presentes em todo card de publicação (post ou vídeo).
+      // kind distingue posts de vídeos (ids são independentes e podem coincidir).
+      function postActionsHtml(kind, id) {
+        return '<div class="flex items-center justify-end gap-gutter-sm pt-2 border-t border-light-outline-variant">' +
+          '<button data-action="edit" data-kind="' + kind + '" data-id="' + id + '" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change">' +
+            '<span class="material-symbols-outlined text-label-md" aria-hidden="true">edit</span>Editar</button>' +
+          '<button data-action="delete" data-kind="' + kind + '" data-id="' + id + '" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-lowest text-light-error border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change">' +
+            '<span class="material-symbols-outlined text-label-md" aria-hidden="true">delete</span>Excluir</button>' +
+        '</div>';
+      }
+
       function postListItemHtml(post) {
         var status = POST_STATUS_LABELS[post.status] || post.status || '';
         var d = new Date(post.created_at);
@@ -985,6 +1145,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             (date ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0">' + esc(date) + '</span>' : '') +
             engagement + youtube +
           '</div>' +
+          postActionsHtml('post', post.id) +
         '</div>';
       }
 
@@ -1019,8 +1180,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             (date ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0">' + esc(date) + '</span>' : '') +
             duration + engagement + link +
           '</div>' +
+          postActionsHtml('video', video.id) +
         '</div>';
       }
+
+      var publicationCache = [];
 
       async function loadPosts() {
         var lists = [$('sheikh-posts-list'), $('m-sheikh-posts-list')];
@@ -1034,6 +1198,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           ((results[0] && results[0].posts) || []).forEach(function (post) { items.push({ kind: 'post', item: post }); });
           ((results[1] && results[1].videos) || []).forEach(function (video) { items.push({ kind: 'video', item: video }); });
           items.sort(function (a, b) { return new Date(b.item.created_at) - new Date(a.item.created_at); });
+          publicationCache = items;
           lists.forEach(function (list) {
             if (!list) return;
             list.textContent = '';
@@ -1061,6 +1226,326 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           });
         }
       }
+
+      // ---------------------------------------------------------------- editar / excluir (modais)
+      var modalState = {
+        kind: null,      // 'post' | 'video'
+        id: null,
+        imageFile: null, // nova imagem escolhida no modal de edição de post
+      };
+      var editVideoState = { editVideoFile: null, editVideoCoverDataUrl: null, editVideoDuration: null };
+      var lastFocusedEl = null;
+
+      function findPublication(kind, id) {
+        for (var i = 0; i < publicationCache.length; i++) {
+          var entry = publicationCache[i];
+          if (entry.kind === kind && String(entry.item.id) === String(id)) return entry.item;
+        }
+        return null;
+      }
+
+      function openModalPanel(panelId) {
+        var overlay = $('modal-overlay');
+        lastFocusedEl = document.activeElement;
+        var panel = $(panelId);
+        overlay.classList.remove('hidden');
+        panel.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        requestAnimationFrame(function () { overlay.classList.add('is-open'); });
+        var focusTarget = panel.querySelector('input, textarea, button');
+        if (focusTarget) focusTarget.focus();
+      }
+
+      function closeModals() {
+        var overlay = $('modal-overlay');
+        if (overlay.classList.contains('hidden')) return;
+        overlay.classList.remove('is-open');
+        ['modal-edit-post', 'modal-edit-video', 'modal-delete'].forEach(function (id) {
+          var panel = $(id);
+          if (panel) panel.classList.add('hidden');
+        });
+        document.body.style.overflow = '';
+        window.setTimeout(function () {
+          if (!overlay.classList.contains('is-open')) overlay.classList.add('hidden');
+        }, 170);
+        if (lastFocusedEl && document.contains(lastFocusedEl)) lastFocusedEl.focus();
+      }
+
+      function openEditPost(item) {
+        modalState.kind = 'post';
+        modalState.id = item.id;
+        modalState.imageFile = null;
+        $('edit-post-title').value = item.title || '';
+        $('edit-post-body').value = item.body || '';
+        $('edit-post-cat').value = item.category || '';
+        $('edit-post-youtube').value = item.youtube_url || '';
+        var preview = $('edit-post-image-preview');
+        var placeholder = $('edit-post-image-placeholder');
+        $('edit-post-image-name').textContent = 'Nenhuma imagem';
+        setFeedback($('edit-post-image-hint'), 'JPG, PNG ou WEBP até 8 MB', 'muted');
+        if (item.image_url) {
+          preview.src = item.image_url;
+          preview.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          $('edit-post-image-name').textContent = 'Imagem atual';
+        } else {
+          preview.classList.add('hidden');
+          preview.removeAttribute('src');
+          placeholder.classList.remove('hidden');
+        }
+        $('edit-post-image-input').value = '';
+        setFeedback($('edit-post-feedback'), 'As alterações serão aplicadas imediatamente.', 'muted');
+        $('edit-post-save').disabled = false;
+        openModalPanel('modal-edit-post');
+      }
+
+      function openEditVideo(item) {
+        modalState.kind = 'video';
+        modalState.id = item.id;
+        editVideoState.editVideoFile = null;
+        editVideoState.editVideoCoverDataUrl = null;
+        editVideoState.editVideoDuration = item.duration_seconds || null;
+        $('edit-video-title').value = item.title || '';
+        $('edit-video-desc').value = item.description || '';
+        $('edit-video-youtube').value = item.video_id ? item.video_url : '';
+        $('edit-video-dur').value = item.duration_seconds ? formatDuration(item.duration_seconds) : '';
+        var isUploadedVideo = item.video_url && /^\/uploads\//.test(item.video_url);
+        $('edit-video-file-name').textContent = isUploadedVideo
+          ? 'Vídeo atual (arquivo enviado)'
+          : (item.video_id ? 'Fonte atual: YouTube' : 'Nenhum vídeo selecionado');
+        var coverPreview = $('edit-video-cover-preview');
+        var placeholderIcon = $('edit-video-placeholder-icon');
+        if (item.cover_url) {
+          coverPreview.src = item.cover_url;
+          coverPreview.classList.remove('hidden');
+          placeholderIcon.classList.add('hidden');
+        } else {
+          coverPreview.classList.add('hidden');
+          coverPreview.removeAttribute('src');
+          placeholderIcon.classList.remove('hidden');
+        }
+        $('edit-video-file-input').value = '';
+        setFeedback($('edit-video-file-hint'), 'MP4 ou WEBM até 60 MB • capa gerada automaticamente', 'muted');
+        setFeedback($('edit-video-feedback'), 'As alterações serão aplicadas imediatamente.', 'muted');
+        $('edit-video-save').disabled = false;
+        openModalPanel('modal-edit-video');
+      }
+
+      function openDeleteModal(kind, item) {
+        modalState.kind = kind;
+        modalState.id = item.id;
+        var label = kind === 'video' ? 'vídeo' : 'post';
+        $('modal-delete-message').textContent = 'Excluir o ' + label + ' "' + (item.title || 'sem título') + '"? Esta ação é permanente e não poderá ser desfeita.';
+        setFeedback($('modal-delete-feedback'), '', 'muted');
+        $('modal-delete-confirm').disabled = false;
+        openModalPanel('modal-delete');
+      }
+
+      function onPublicationAction(event) {
+        var target = event.target;
+        if (!target || !target.closest) return;
+        var button = target.closest('button[data-action]');
+        if (!button) return;
+        var kind = button.getAttribute('data-kind');
+        var id = button.getAttribute('data-id');
+        if (!kind || !id) return;
+        var item = findPublication(kind, id);
+        if (!item) return;
+        var action = button.getAttribute('data-action');
+        if (action === 'edit') {
+          if (kind === 'video') openEditVideo(item); else openEditPost(item);
+        } else if (action === 'delete') {
+          openDeleteModal(kind, item);
+        }
+      }
+      $('sheikh-posts-list').addEventListener('click', onPublicationAction);
+      $('m-sheikh-posts-list').addEventListener('click', onPublicationAction);
+
+      Array.prototype.forEach.call(document.querySelectorAll('.modal-close-btn'), function (btn) {
+        btn.addEventListener('click', closeModals);
+      });
+      $('modal-overlay').addEventListener('click', function (event) {
+        if (event.target === $('modal-overlay')) closeModals();
+      });
+      document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape' && !$('modal-overlay').classList.contains('hidden')) closeModals();
+      });
+
+      // troca de imagem no modal de post
+      $('edit-post-image-btn').addEventListener('click', function () { $('edit-post-image-input').click(); });
+      $('edit-post-image-input').addEventListener('change', function () {
+        var input = $('edit-post-image-input');
+        var file = input.files && input.files[0];
+        if (!file) return;
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+          input.value = '';
+          setFeedback($('edit-post-image-hint'), 'Use JPG, PNG ou WEBP.', 'error');
+          return;
+        }
+        if (file.size > IMAGE_MAX_BYTES) {
+          input.value = '';
+          setFeedback($('edit-post-image-hint'), 'Imagem muito grande (' + formatBytes(file.size) + '). Máximo 8 MB.', 'error');
+          return;
+        }
+        modalState.imageFile = file;
+        $('edit-post-image-name').textContent = file.name;
+        setFeedback($('edit-post-image-hint'), formatBytes(file.size), 'muted');
+        var reader = new FileReader();
+        reader.onload = function () {
+          var preview = $('edit-post-image-preview');
+          preview.src = reader.result;
+          preview.classList.remove('hidden');
+          $('edit-post-image-placeholder').classList.add('hidden');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // troca de arquivo de vídeo no modal de edição
+      bindVideoInput($('edit-video-file-input'), 'editVideo', editVideoState, $('edit-video-file-name'), $('edit-video-cover-preview'), $('edit-video-placeholder-icon'), $('edit-video-file-hint'));
+      $('edit-video-file-btn').addEventListener('click', function () { $('edit-video-file-input').click(); });
+
+      // salvar edição de post
+      $('form-edit-post').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var feedbackEl = $('edit-post-feedback');
+        var button = $('edit-post-save');
+        var title = $('edit-post-title').value.trim();
+        var body = $('edit-post-body').value.trim();
+        var youtubeValue = $('edit-post-youtube').value.trim();
+        if (title.length < 2 || title.length > 200) {
+          setFeedback(feedbackEl, 'Informe um título com 2 a 200 caracteres.', 'error');
+          return;
+        }
+        if (!body) {
+          setFeedback(feedbackEl, 'Escreva o texto da publicação.', 'error');
+          return;
+        }
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
+        button.disabled = true;
+        setFeedback(feedbackEl, 'Salvando…', 'muted');
+        try {
+          var imageUrl = null;
+          if (modalState.imageFile) {
+            setFeedback(feedbackEl, 'Enviando imagem…', 'muted');
+            imageUrl = await uploadFile(modalState.imageFile);
+          } else {
+            var currentPost = findPublication('post', modalState.id);
+            imageUrl = currentPost ? currentPost.image_url : null;
+          }
+          await api('/api/sheikh/posts/' + modalState.id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: title,
+              category: $('edit-post-cat').value || null,
+              body: body,
+              imageUrl: imageUrl,
+              youtubeUrl: youtubeUrl,
+            }),
+          });
+          closeModals();
+          loadStats();
+          loadPosts();
+        } catch (err) {
+          setFeedback(feedbackEl, err.message || 'Não foi possível salvar.', 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      // salvar edição de vídeo
+      $('form-edit-video').addEventListener('submit', async function (event) {
+        event.preventDefault();
+        var feedbackEl = $('edit-video-feedback');
+        var button = $('edit-video-save');
+        var title = $('edit-video-title').value.trim();
+        var youtubeValue = $('edit-video-youtube').value.trim();
+        var durText = $('edit-video-dur').value.trim();
+        if (title.length < 2 || title.length > 200) {
+          setFeedback(feedbackEl, 'Informe um título com 2 a 200 caracteres.', 'error');
+          return;
+        }
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
+        var durationSeconds = editVideoState.editVideoDuration;
+        if (durText) {
+          durationSeconds = parseDuration(durText);
+          if (durationSeconds === null) {
+            setFeedback(feedbackEl, 'Duração inválida. Use o formato MM:SS ou HH:MM:SS.', 'error');
+            return;
+          }
+        }
+        button.disabled = true;
+        setFeedback(feedbackEl, 'Salvando…', 'muted');
+        try {
+          var currentVideo = findPublication('video', modalState.id);
+          var videoUrl = youtubeUrl;
+          var coverUrl = currentVideo && currentVideo.cover_url && /^\/uploads\//.test(currentVideo.cover_url) ? currentVideo.cover_url : null;
+          if (editVideoState.editVideoFile) {
+            setFeedback(feedbackEl, 'Enviando vídeo…', 'muted');
+            videoUrl = await uploadFile(editVideoState.editVideoFile);
+            if (editVideoState.editVideoCoverDataUrl) {
+              setFeedback(feedbackEl, 'Enviando capa…', 'muted');
+              coverUrl = await uploadDataUrl(editVideoState.editVideoCoverDataUrl);
+            }
+          }
+          if (!videoUrl && currentVideo) videoUrl = currentVideo.video_url;
+          if (!videoUrl) {
+            setFeedback(feedbackEl, 'Anexe um vídeo MP4/WEBM ou cole um link do YouTube.', 'error');
+            button.disabled = false;
+            return;
+          }
+          await api('/api/sheikh/videos/' + modalState.id, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              title: title,
+              description: $('edit-video-desc').value.trim(),
+              videoUrl: videoUrl,
+              coverUrl: coverUrl,
+              durationSeconds: durationSeconds,
+            }),
+          });
+          closeModals();
+          loadStats();
+          loadPosts();
+        } catch (err) {
+          setFeedback(feedbackEl, err.message || 'Não foi possível salvar.', 'error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      // confirmar exclusão definitiva
+      $('modal-delete-confirm').addEventListener('click', async function () {
+        var feedbackEl = $('modal-delete-feedback');
+        var button = $('modal-delete-confirm');
+        button.disabled = true;
+        setFeedback(feedbackEl, 'Excluindo…', 'muted');
+        try {
+          var path = modalState.kind === 'video' ? '/api/sheikh/videos/' : '/api/sheikh/posts/';
+          await api(path + modalState.id, { method: 'DELETE' });
+          closeModals();
+          loadStats();
+          loadPosts();
+        } catch (err) {
+          setFeedback(feedbackEl, err.message || 'Não foi possível excluir.', 'error');
+          button.disabled = false;
+        }
+      });
 
       // ---------------------------------------------------------------- equipe
       function permissionsLabel(member) {

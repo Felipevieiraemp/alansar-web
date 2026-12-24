@@ -3,6 +3,7 @@
 //        POST /api/auth/forgot-password | POST /api/auth/reset-password | GET /api/health
 //        GET  /api/sheikh/me | GET /api/sheikh/stats | GET /api/sheikh/team
 //        POST /api/sheikh/posts | POST /api/sheikh/videos | POST /api/sheikh/invitations | POST /api/sheikh/uploads
+//        PUT  /api/sheikh/posts/:id | DELETE /api/sheikh/posts/:id | PUT /api/sheikh/videos/:id | DELETE /api/sheikh/videos/:id
 import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -804,6 +805,136 @@ async function handleSheikhCreateVideo(req, res) {
   sendJson(res, 201, { ok: true, video: inserted.rows[0] });
 }
 
+// ---------------------------------------------------------------- edição / exclusão de publicações
+const SHEIKH_RESOURCE_RE = /^\/api\/sheikh\/(posts|videos)\/(\d+)$/;
+
+// Remove o arquivo enviado apenas se nenhum outro registro (post, vídeo, capa ou foto de sheikh) o referenciar mais.
+async function maybeDeleteUpload(url) {
+  if (!url || !UPLOAD_URL_RE.test(url)) return;
+  const refs = await pool.query(
+    `SELECT 1 FROM posts WHERE image_url = $1
+      UNION ALL SELECT 1 FROM videos WHERE cover_url = $1 OR video_url = $1
+      UNION ALL SELECT 1 FROM sheikhs WHERE photo_url = $1
+      LIMIT 1`,
+    [url]
+  );
+  if (refs.rowCount > 0) return;
+  try {
+    await fs.promises.unlink(path.join(UPLOADS_DIR, path.basename(url)));
+  } catch { /* arquivo já não existe */ }
+}
+
+async function handleSheikhUpdatePost(req, res, id) {
+  if (!rateLimit(`sheikh-post-edit:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas edições. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  if (!sheikh.can_publish_posts) throw httpError(403, 'sem_permissao', 'Seu perfil não pode publicar posts.');
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : null;
+  const text = typeof body.body === 'string' ? body.body.trim() : '';
+  const imageUrl = typeof body.imageUrl === 'string' && body.imageUrl.trim() ? body.imageUrl.trim() : null;
+  const youtubeRaw = typeof body.youtubeUrl === 'string' ? body.youtubeUrl.trim() : '';
+  const youtubeUrl = parseYouTubeUrl(youtubeRaw);
+
+  if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
+  if (text.length < 1 || text.length > 10000) return sendJson(res, 422, { error: 'texto_invalido', message: 'Escreva o texto da publicação (até 10.000 caracteres).' });
+  if (category && !POST_CATEGORIES.includes(category)) return sendJson(res, 422, { error: 'categoria_invalida', message: 'Categoria inválida.' });
+  if (imageUrl && !UPLOAD_URL_RE.test(imageUrl)) return sendJson(res, 422, { error: 'imagem_invalida', message: 'Imagem inválida. Anexe uma imagem pelos uploads do painel.' });
+  if (youtubeRaw && !youtubeUrl) return sendJson(res, 422, { error: 'youtube_invalido', message: 'Link do YouTube inválido. Use um link como https://www.youtube.com/watch?v=... ou https://youtu.be/...' });
+
+  const current = await pool.query('SELECT image_url FROM posts WHERE id = $1 AND sheikh_id = $2', [id, sheikh.id]);
+  if (current.rowCount === 0) return sendJson(res, 404, { error: 'nao_encontrado', message: 'Publicação não encontrada.' });
+
+  const updated = await pool.query(
+    `UPDATE posts SET title = $2, category = $3, body = $4, image_url = $5, youtube_url = $6, updated_at = now()
+     WHERE id = $1 AND sheikh_id = $7
+     RETURNING id, title, category, body, image_url, youtube_url, status, created_at`,
+    [id, title, category, text, imageUrl, youtubeUrl, sheikh.id]
+  );
+  if (imageUrl !== current.rows[0].image_url) await maybeDeleteUpload(current.rows[0].image_url);
+  sendJson(res, 200, { ok: true, post: updated.rows[0] });
+}
+
+async function handleSheikhDeletePost(req, res, id) {
+  if (!rateLimit(`sheikh-post-delete:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas exclusões. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  const current = await pool.query('SELECT image_url FROM posts WHERE id = $1 AND sheikh_id = $2', [id, sheikh.id]);
+  if (current.rowCount === 0) return sendJson(res, 404, { error: 'nao_encontrado', message: 'Publicação não encontrada.' });
+  await pool.query('DELETE FROM posts WHERE id = $1', [id]);
+  await pool.query("DELETE FROM likes WHERE target_type = 'post' AND target_id = $1", [id]);
+  await pool.query("DELETE FROM ratings WHERE target_type = 'post' AND target_id = $1", [id]);
+  await maybeDeleteUpload(current.rows[0].image_url);
+  sendJson(res, 200, { ok: true, deleted: true });
+}
+
+async function handleSheikhUpdateVideo(req, res, id) {
+  if (!rateLimit(`sheikh-video-edit:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas edições. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  if (!sheikh.can_publish_videos) throw httpError(403, 'sem_permissao', 'Seu perfil não pode publicar vídeos.');
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description = typeof body.description === 'string' && body.description.trim() ? body.description.trim() : null;
+  const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : '';
+  const coverUrl = typeof body.coverUrl === 'string' && body.coverUrl.trim() ? body.coverUrl.trim() : null;
+  const durationSeconds = body.durationSeconds === undefined || body.durationSeconds === null || body.durationSeconds === ''
+    ? null
+    : Number(body.durationSeconds);
+
+  if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
+  const youtubeVideoUrl = parseYouTubeUrl(videoUrl);
+  let finalVideoUrl = null;
+  if (youtubeVideoUrl) {
+    finalVideoUrl = youtubeVideoUrl;
+  } else if (videoUrl && UPLOAD_URL_RE.test(videoUrl) && /\.(mp4|webm)$/i.test(videoUrl)) {
+    finalVideoUrl = videoUrl;
+  }
+  if (!finalVideoUrl) {
+    return sendJson(res, 422, { error: 'video_invalido', message: 'Vídeo inválido. Anexe um MP4 ou WEBM pelos uploads do painel, ou cole um link do YouTube.' });
+  }
+  if (coverUrl && !UPLOAD_URL_RE.test(coverUrl)) return sendJson(res, 422, { error: 'capa_invalida', message: 'Capa inválida. Anexe uma imagem JPG, PNG ou WEBP.' });
+  if (durationSeconds !== null && (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 86400)) {
+    return sendJson(res, 422, { error: 'duracao_invalida', message: 'Duração inválida.' });
+  }
+
+  const current = await pool.query('SELECT video_url, cover_url FROM videos WHERE id = $1 AND sheikh_id = $2', [id, sheikh.id]);
+  if (current.rowCount === 0) return sendJson(res, 404, { error: 'nao_encontrado', message: 'Vídeo não encontrado.' });
+
+  const updated = await pool.query(
+    `UPDATE videos SET title = $2, description = $3, video_url = $4, cover_url = $5, duration_seconds = $6, updated_at = now()
+     WHERE id = $1 AND sheikh_id = $7
+     RETURNING id, title, description, video_url, cover_url, duration_seconds, status, created_at`,
+    [id, title, description, finalVideoUrl, coverUrl, durationSeconds, sheikh.id]
+  );
+  if (finalVideoUrl !== current.rows[0].video_url) await maybeDeleteUpload(current.rows[0].video_url);
+  if (coverUrl !== current.rows[0].cover_url) await maybeDeleteUpload(current.rows[0].cover_url);
+  sendJson(res, 200, { ok: true, video: updated.rows[0] });
+}
+
+async function handleSheikhDeleteVideo(req, res, id) {
+  if (!rateLimit(`sheikh-video-delete:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas exclusões. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  const current = await pool.query('SELECT video_url, cover_url FROM videos WHERE id = $1 AND sheikh_id = $2', [id, sheikh.id]);
+  if (current.rowCount === 0) return sendJson(res, 404, { error: 'nao_encontrado', message: 'Vídeo não encontrado.' });
+  await pool.query('DELETE FROM videos WHERE id = $1', [id]);
+  await pool.query("DELETE FROM likes WHERE target_type = 'video' AND target_id = $1", [id]);
+  await pool.query("DELETE FROM ratings WHERE target_type = 'video' AND target_id = $1", [id]);
+  await maybeDeleteUpload(current.rows[0].video_url);
+  await maybeDeleteUpload(current.rows[0].cover_url);
+  sendJson(res, 200, { ok: true, deleted: true });
+}
+
 async function handleSheikhInvite(req, res) {
   if (!rateLimit(`sheikh-invite:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
     return sendJson(res, 429, { error: 'limite_atte', message: 'Muitos convites. Aguarde alguns minutos.' });
@@ -909,6 +1040,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/sheikh/videos') return await handleSheikhCreateVideo(req, res);
     if (req.method === 'POST' && path === '/api/sheikh/invitations') return await handleSheikhInvite(req, res);
     if (req.method === 'POST' && path === '/api/sheikh/uploads') return await handleSheikhUpload(req, res);
+    const resourceMatch = path.match(SHEIKH_RESOURCE_RE);
+    if (resourceMatch) {
+      const [, kind, rawId] = resourceMatch;
+      const id = Number(rawId);
+      if (req.method === 'PUT' && kind === 'posts') return await handleSheikhUpdatePost(req, res, id);
+      if (req.method === 'DELETE' && kind === 'posts') return await handleSheikhDeletePost(req, res, id);
+      if (req.method === 'PUT' && kind === 'videos') return await handleSheikhUpdateVideo(req, res, id);
+      if (req.method === 'DELETE' && kind === 'videos') return await handleSheikhDeleteVideo(req, res, id);
+    }
     sendJson(res, 404, { error: 'nao_encontrado' });
   } catch (err) {
     if (err && err.status) {
