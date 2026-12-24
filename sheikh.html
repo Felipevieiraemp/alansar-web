@@ -149,7 +149,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex items-center gap-gutter-md">
           <div class="inline-flex items-center gap-gutter-sm px-3 py-1.5 rounded-full bg-light-surface-container-low border border-light-outline-variant">
-            <img src="assets/sheikh.svg" alt="Avatar do Sheikh" class="w-7 h-7 rounded-full object-cover">
+            <img id="header-sheikh-avatar" src="assets/sheikh.svg" alt="Avatar do Sheikh" class="w-7 h-7 rounded-full object-cover">
             <span id="header-sheikh-label" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface">Sheikh • Responsável</span>
           </div>
 
@@ -367,6 +367,59 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               </button>
             </form>
           </section>
+
+          <!-- Dados Públicos do Cartão (Página Inicial) -->
+          <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
+              <div class="flex flex-col">
+                <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Meus Dados Públicos</h2>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Informações exibidas no cartão da página inicial</p>
+              </div>
+              <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">account_circle</span>
+            </header>
+
+            <form id="profile-form" class="flex flex-col gap-gutter-sm" novalidate>
+              <div class="flex items-center gap-gutter-md">
+                <img id="profile-photo-preview" src="assets/sheikh.svg" alt="Foto de perfil do Sheikh" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant shrink-0">
+                <div class="flex flex-col gap-gutter-xs min-w-0">
+                  <button id="profile-photo-btn" type="button" class="self-start px-3.5 py-1.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change">
+                    <span data-design-text-token="label-sm">Trocar foto</span>
+                  </button>
+                  <span id="profile-photo-name" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant truncate">JPG, PNG ou WEBP até 8 MB</span>
+                </div>
+              </div>
+              <input id="profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+              <label for="profile-name" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nome exibido</label>
+              <input id="profile-name" type="text" maxlength="120" placeholder="Ex: Sheikh Felipe" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+              <label for="profile-whatsapp" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">WhatsApp <span class="text-light-on-surface-variant">(opcional)</span></label>
+              <input id="profile-whatsapp" type="tel" maxlength="20" placeholder="Ex: (51) 99842-1100" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+              <label for="profile-group" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do grupo do WhatsApp <span class="text-light-on-surface-variant">(opcional)</span></label>
+              <input id="profile-group" type="url" maxlength="500" placeholder="Ex: https://chat.whatsapp.com/..." class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+              <label for="profile-pix" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Chave Pix <span class="text-light-on-surface-variant">(opcional)</span></label>
+              <input id="profile-pix" type="text" maxlength="255" placeholder="Ex: pix@alansarpoa.org.br" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+              <label for="profile-pix-type" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Tipo da chave Pix</label>
+              <select id="profile-pix-type" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                <option value="">Selecione o tipo</option>
+                <option value="email">Chave E-mail</option>
+                <option value="telefone">Chave Telefone</option>
+                <option value="celular">Chave Celular</option>
+                <option value="cpf">CPF</option>
+                <option value="cnpj">CNPJ</option>
+                <option value="aleatoria">Chave Aleatória</option>
+              </select>
+
+              <span id="profile-feedback" role="status" class="font-label text-label-sm text-light-on-surface-variant"></span>
+              <button id="profile-save-btn" type="submit" class="mt-1 w-full inline-flex items-center justify-center gap-gutter-xs px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60 disabled:cursor-not-allowed">
+                <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+                <span data-design-text-token="label-lg">Salvar dados</span>
+              </button>
+            </form>
+          </section>
         </aside>
       </section>
     </main>
@@ -380,7 +433,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     <header class="sticky top-0 z-30 bg-light-surface border-b border-light-outline-variant">
       <div class="px-4 h-16 flex items-center justify-between gap-gutter-sm">
         <div class="flex items-center gap-gutter-sm">
-          <img src="assets/sheikh.svg" alt="Avatar do Sheikh" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant shrink-0">
+          <img id="m-header-sheikh-avatar" src="assets/sheikh.svg" alt="Avatar do Sheikh" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant shrink-0">
           <div class="flex flex-col">
             <span id="m-header-sheikh-label" data-design-text-token="title-md" class="font-title text-title-md leading-none text-light-on-surface">Sheikh</span>
             <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Sheikh Responsável</span>
@@ -490,6 +543,57 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </button>
         </form>
       </section>
+
+      <!-- Dados Públicos do Cartão (Página Inicial) -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Meus Dados Públicos</h2>
+          <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">account_circle</span>
+        </div>
+        <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Informações exibidas no cartão da página inicial</p>
+
+        <form id="m-profile-form" class="flex flex-col gap-gutter-sm" novalidate>
+          <div class="flex items-center gap-gutter-sm">
+            <img id="m-profile-photo-preview" src="assets/sheikh.svg" alt="Foto de perfil do Sheikh" class="w-14 h-14 rounded-full object-cover border border-light-outline-variant shrink-0">
+            <div class="flex flex-col gap-gutter-xs min-w-0">
+              <button id="m-profile-photo-btn" type="button" class="self-start px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm">
+                <span data-design-text-token="label-sm">Trocar foto</span>
+              </button>
+              <span id="m-profile-photo-name" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant truncate">JPG, PNG ou WEBP até 8 MB</span>
+            </div>
+          </div>
+          <input id="m-profile-photo-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
+
+          <label for="m-profile-name" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Nome exibido</label>
+          <input id="m-profile-name" type="text" maxlength="120" placeholder="Ex: Sheikh Felipe" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+          <label for="m-profile-whatsapp" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">WhatsApp <span class="text-light-on-surface-variant">(opcional)</span></label>
+          <input id="m-profile-whatsapp" type="tel" maxlength="20" placeholder="Ex: (51) 99842-1100" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+          <label for="m-profile-group" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do grupo do WhatsApp <span class="text-light-on-surface-variant">(opcional)</span></label>
+          <input id="m-profile-group" type="url" maxlength="500" placeholder="Ex: https://chat.whatsapp.com/..." class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+          <label for="m-profile-pix" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Chave Pix <span class="text-light-on-surface-variant">(opcional)</span></label>
+          <input id="m-profile-pix" type="text" maxlength="255" placeholder="Ex: pix@alansarpoa.org.br" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+
+          <label for="m-profile-pix-type" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Tipo da chave Pix</label>
+          <select id="m-profile-pix-type" class="w-full px-3.5 py-2 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            <option value="">Selecione o tipo</option>
+            <option value="email">Chave E-mail</option>
+            <option value="telefone">Chave Telefone</option>
+            <option value="celular">Chave Celular</option>
+            <option value="cpf">CPF</option>
+            <option value="cnpj">CNPJ</option>
+            <option value="aleatoria">Chave Aleatória</option>
+          </select>
+
+          <span id="m-profile-feedback" role="status" class="font-label text-label-sm text-light-on-surface-variant text-center"></span>
+          <button id="m-profile-save-btn" type="submit" class="w-full inline-flex items-center justify-center gap-gutter-xs py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg disabled:opacity-60 disabled:cursor-not-allowed">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg">Salvar dados</span>
+          </button>
+        </form>
+      </section>
     </main>
 
   </div>
@@ -513,6 +617,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         mVideoFile: null,
         mVideoCoverDataUrl: null,
         mVideoDuration: null,
+        profilePhotoFile: null,
+        profilePhotoUrl: null,
       };
 
       function $(id) { return document.getElementById(id); }
@@ -662,12 +768,143 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function applyIdentity(data) {
-        var name = data && data.sheikh && data.sheikh.full_name ? data.sheikh.full_name : 'Sheikh';
+        var sheikh = (data && data.sheikh) || null;
+        var name = sheikh && sheikh.full_name ? sheikh.full_name : 'Sheikh';
         var dLabel = $('header-sheikh-label');
         var mLabel = $('m-header-sheikh-label');
         if (dLabel) dLabel.textContent = name + ' • Responsável';
         if (mLabel) mLabel.textContent = name;
+        var photo = sheikh && sheikh.photo_url ? sheikh.photo_url : null;
+        var dAvatar = $('header-sheikh-avatar');
+        var mAvatar = $('m-header-sheikh-avatar');
+        if (dAvatar) dAvatar.src = photo || 'assets/sheikh.svg';
+        if (mAvatar) mAvatar.src = photo || 'assets/sheikh.svg';
       }
+
+      // ---------------------------------------------------------------- dados públicos do cartão (perfil)
+      function formatWhatsApp(digits) {
+        var d = String(digits || '').replace(/\D/g, '');
+        if (d.length < 10) return String(digits || '');
+        var ddd = d.slice(0, 2);
+        var rest = d.slice(2);
+        var first = rest.length === 9 ? rest.slice(0, 5) : rest.slice(0, 4);
+        var second = rest.length === 9 ? rest.slice(5) : rest.slice(4);
+        return '(' + ddd + ') ' + first + '-' + second;
+      }
+
+      function applyProfileEditor(sheikh) {
+        if (!sheikh) return;
+        state.profilePhotoUrl = sheikh.photo_url || null;
+        var name = sheikh.full_name || '';
+        var whatsapp = formatWhatsApp(sheikh.whatsapp_number);
+        var group = sheikh.whatsapp_group_url || '';
+        var pix = sheikh.pix_key || '';
+        var pixType = sheikh.pix_key_type || '';
+        [['profile-name', name], ['m-profile-name', name],
+         ['profile-whatsapp', whatsapp], ['m-profile-whatsapp', whatsapp],
+         ['profile-group', group], ['m-profile-group', group],
+         ['profile-pix', pix], ['m-profile-pix', pix],
+         ['profile-pix-type', pixType], ['m-profile-pix-type', pixType]].forEach(function (pair) {
+          var el = $(pair[0]);
+          if (el) el.value = pair[1];
+        });
+        var dPreview = $('profile-photo-preview');
+        var mPreview = $('m-profile-photo-preview');
+        if (dPreview) dPreview.src = sheikh.photo_url || 'assets/sheikh.svg';
+        if (mPreview) mPreview.src = sheikh.photo_url || 'assets/sheikh.svg';
+      }
+
+      function bindProfilePhoto(inputId, buttonId, nameId, previewId, feedbackId) {
+        var input = $(inputId);
+        var button = $(buttonId);
+        if (!input || !button) return;
+        button.addEventListener('click', function () { input.click(); });
+        input.addEventListener('change', function () {
+          var file = input.files && input.files[0];
+          if (!file) return;
+          if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+            setFeedback($(feedbackId), 'A foto deve ser JPG, PNG ou WEBP.', 'error');
+            return;
+          }
+          if (file.size > IMAGE_MAX_BYTES) {
+            setFeedback($(feedbackId), 'A foto deve ter no máximo 8 MB.', 'error');
+            return;
+          }
+          state.profilePhotoFile = file;
+          var nameLabel = $(nameId);
+          if (nameLabel) nameLabel.textContent = file.name + ' (' + formatBytes(file.size) + ')';
+          var preview = $(previewId);
+          if (preview) preview.src = URL.createObjectURL(file);
+        });
+      }
+
+      function bindProfileForm(formId, ids, feedbackId, buttonId) {
+        var form = $(formId);
+        if (!form) return;
+        form.addEventListener('submit', async function (event) {
+          event.preventDefault();
+          var feedbackEl = $(feedbackId);
+          var button = $(buttonId);
+          var fullName = $(ids.name).value.trim();
+          var whatsappRaw = $(ids.whatsapp).value.trim();
+          var groupUrl = $(ids.group).value.trim();
+          var pixKey = $(ids.pix).value.trim();
+          var pixKeyType = $(ids.pixType).value;
+
+          if (fullName.length < 2 || fullName.length > 120) {
+            setFeedback(feedbackEl, 'Informe o nome exibido (2 a 120 caracteres).', 'error');
+            return;
+          }
+          var whatsappDigits = whatsappRaw.replace(/\D/g, '');
+          if (whatsappRaw && (whatsappDigits.length < 10 || whatsappDigits.length > 15)) {
+            setFeedback(feedbackEl, 'Número de WhatsApp inválido. Use DDD + número (10 a 15 dígitos).', 'error');
+            return;
+          }
+          if (groupUrl) {
+            var u;
+            try { u = new URL(groupUrl); } catch (err) { u = null; }
+            if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) {
+              setFeedback(feedbackEl, 'Link do grupo inválido. Use um link como https://chat.whatsapp.com/...', 'error');
+              return;
+            }
+          }
+          if (pixKey.length > 255) {
+            setFeedback(feedbackEl, 'Chave Pix muito longa (máximo 255 caracteres).', 'error');
+            return;
+          }
+
+          button.disabled = true;
+          setFeedback(feedbackEl, state.profilePhotoFile ? 'Enviando foto…' : 'Salvando dados…', 'muted');
+          try {
+            var photoUrl = state.profilePhotoFile ? await uploadFile(state.profilePhotoFile) : state.profilePhotoUrl;
+            var out = await api('/api/sheikh/profile', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                fullName: fullName,
+                photoUrl: photoUrl,
+                whatsappNumber: whatsappDigits || '',
+                whatsappGroupUrl: groupUrl,
+                pixKey: pixKey,
+                pixKeyType: pixKeyType,
+              }),
+            });
+            state.profilePhotoFile = null;
+            applyProfileEditor(out.sheikh);
+            applyIdentity({ sheikh: out.sheikh });
+            setFeedback(feedbackEl, 'Dados públicos atualizados com sucesso!', 'success');
+          } catch (err) {
+            setFeedback(feedbackEl, err.message || 'Não foi possível salvar os dados.', 'error');
+          } finally {
+            button.disabled = false;
+          }
+        });
+      }
+
+      bindProfilePhoto('profile-photo-input', 'profile-photo-btn', 'profile-photo-name', 'profile-photo-preview', 'profile-feedback');
+      bindProfilePhoto('m-profile-photo-input', 'm-profile-photo-btn', 'm-profile-photo-name', 'm-profile-photo-preview', 'm-profile-feedback');
+      bindProfileForm('profile-form', { name: 'profile-name', whatsapp: 'profile-whatsapp', group: 'profile-group', pix: 'profile-pix', pixType: 'profile-pix-type' }, 'profile-feedback', 'profile-save-btn');
+      bindProfileForm('m-profile-form', { name: 'm-profile-name', whatsapp: 'm-profile-whatsapp', group: 'm-profile-group', pix: 'm-profile-pix', pixType: 'm-profile-pix-type' }, 'm-profile-feedback', 'm-profile-save-btn');
 
       // ---------------------------------------------------------------- métricas
       function applyStats(stats) {
@@ -1225,6 +1462,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var data = await loadSession();
         if (!data) return;
         applyIdentity(data);
+        applyProfileEditor(data.sheikh);
         loadStats();
         loadTeam();
       })();

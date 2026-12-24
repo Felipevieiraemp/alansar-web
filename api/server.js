@@ -422,6 +422,7 @@ async function handleSheikhMe(req, res) {
       whatsapp_number: sheikh.whatsapp_number,
       whatsapp_group_url: sheikh.whatsapp_group_url,
       pix_key: sheikh.pix_key,
+      pix_key_type: sheikh.pix_key_type,
       can_publish_posts: sheikh.can_publish_posts,
       can_publish_videos: sheikh.can_publish_videos,
       is_active: sheikh.is_active,
@@ -474,6 +475,104 @@ async function handleSheikhTeam(req, res) {
   }));
 
   sendJson(res, 200, { ok: true, team, invitations });
+}
+
+// ---------------------------------------------------------------- cartão público do Sheikh (página inicial)
+const PIX_KEY_TYPES = ['email', 'telefone', 'celular', 'cpf', 'cnpj', 'aleatoria'];
+const IMAGE_UPLOAD_URL_RE = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$/;
+
+// Dados públicos do Sheikh principal (ativo, menor id) para o cartão da página inicial. Não requer autenticação.
+async function handlePublicSheikh(req, res) {
+  if (!rateLimit(`public-sheikh:${clientIp(req)}`, 60, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas requisições. Aguarde alguns minutos.' });
+  }
+  const found = await pool.query(
+    `SELECT full_name, photo_url, whatsapp_number, whatsapp_group_url, pix_key, pix_key_type
+     FROM sheikhs WHERE is_active = true ORDER BY id ASC LIMIT 1`
+  );
+  const row = found.rows[0];
+  sendJson(res, 200, {
+    ok: true,
+    sheikh: row
+      ? {
+          full_name: row.full_name,
+          photo_url: row.photo_url,
+          whatsapp_number: row.whatsapp_number,
+          whatsapp_group_url: row.whatsapp_group_url,
+          pix_key: row.pix_key,
+          pix_key_type: row.pix_key_type,
+        }
+      : null,
+  });
+}
+
+// Atualiza os dados do cartão público do Sheikh: nome, bio, foto, WhatsApp, grupo e Pix (+tipo da chave).
+async function handleSheikhUpdateProfile(req, res) {
+  if (!rateLimit(`sheikh-profile:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas tentativas. Aguarde alguns minutos.' });
+  }
+  const { user } = await requireSheikh(req);
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+  if (fullName.length < 2 || fullName.length > 120) {
+    return sendJson(res, 422, { error: 'nome_invalido', message: 'Informe o nome exibido (2 a 120 caracteres).' });
+  }
+
+  const bio = typeof body.bio === 'string' ? body.bio.trim() : '';
+  if (bio.length > 2000) return sendJson(res, 422, { error: 'bio_invalida', message: 'A bio deve ter no máximo 2.000 caracteres.' });
+
+  const photoUrl = typeof body.photoUrl === 'string' && body.photoUrl.trim() ? body.photoUrl.trim() : null;
+  if (photoUrl && !IMAGE_UPLOAD_URL_RE.test(photoUrl)) {
+    return sendJson(res, 422, { error: 'foto_invalida', message: 'Foto inválida. Anexe uma imagem JPG, PNG ou WEBP.' });
+  }
+
+  const whatsappRaw = typeof body.whatsappNumber === 'string' ? body.whatsappNumber.trim() : '';
+  const whatsappDigits = whatsappRaw.replace(/\D/g, '');
+  if (whatsappRaw && (whatsappDigits.length < 10 || whatsappDigits.length > 15)) {
+    return sendJson(res, 422, { error: 'whatsapp_invalido', message: 'Número de WhatsApp inválido. Use DDD + número (10 a 15 dígitos).' });
+  }
+
+  const groupUrl = typeof body.whatsappGroupUrl === 'string' ? body.whatsappGroupUrl.trim() : '';
+  if (groupUrl) {
+    let u;
+    try { u = new URL(groupUrl); } catch { u = null; }
+    if (!u || (u.protocol !== 'https:' && u.protocol !== 'http:')) {
+      return sendJson(res, 422, { error: 'grupo_invalido', message: 'Link do grupo inválido. Use um link como https://chat.whatsapp.com/...' });
+    }
+  }
+
+  const pixKey = typeof body.pixKey === 'string' ? body.pixKey.trim() : '';
+  if (pixKey.length > 255) return sendJson(res, 422, { error: 'pix_invalido', message: 'Chave Pix muito longa (máximo 255 caracteres).' });
+
+  const pixKeyType = typeof body.pixKeyType === 'string' ? body.pixKeyType.trim() : '';
+  if (pixKeyType && !PIX_KEY_TYPES.includes(pixKeyType)) {
+    return sendJson(res, 422, { error: 'tipo_pix_invalido', message: 'Tipo de chave Pix inválido.' });
+  }
+
+  const updated = await pool.query(
+    `UPDATE sheikhs
+     SET full_name = $2, bio = $3, photo_url = $4, whatsapp_number = $5,
+         whatsapp_group_url = $6, pix_key = $7, pix_key_type = $8, updated_at = now()
+     WHERE user_id = $1
+     RETURNING id, full_name, bio, photo_url, whatsapp_number, whatsapp_group_url, pix_key, pix_key_type`,
+    [user.id, fullName, bio || null, photoUrl, whatsappDigits || null, groupUrl || null, pixKey || null, pixKeyType || null]
+  );
+
+  sendJson(res, 200, {
+    ok: true,
+    sheikh: {
+      id: Number(updated.rows[0].id),
+      full_name: updated.rows[0].full_name,
+      bio: updated.rows[0].bio,
+      photo_url: updated.rows[0].photo_url,
+      whatsapp_number: updated.rows[0].whatsapp_number,
+      whatsapp_group_url: updated.rows[0].whatsapp_group_url,
+      pix_key: updated.rows[0].pix_key,
+      pix_key_type: updated.rows[0].pix_key_type,
+    },
+  });
 }
 
 async function handleSheikhCreatePost(req, res) {
@@ -641,7 +740,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/auth/logout') return handleLogout(req, res);
     if (req.method === 'POST' && path === '/api/auth/forgot-password') return await handleForgotPassword(req, res);
     if (req.method === 'POST' && path === '/api/auth/reset-password') return await handleResetPassword(req, res);
+    if (req.method === 'GET' && path === '/api/public/sheikh') return await handlePublicSheikh(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/me') return await handleSheikhMe(req, res);
+    if (req.method === 'PUT' && path === '/api/sheikh/profile') return await handleSheikhUpdateProfile(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/stats') return await handleSheikhStats(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/team') return await handleSheikhTeam(req, res);
     if (req.method === 'POST' && path === '/api/sheikh/posts') return await handleSheikhCreatePost(req, res);

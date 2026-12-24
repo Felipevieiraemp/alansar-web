@@ -241,21 +241,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <article data-component-id="card-donate" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col gap-gutter-md">
               <!-- Sheikh Photo, Name & WhatsApp -->
               <header class="flex items-center gap-gutter-md pb-4 border-b border-light-outline-variant">
-                <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant shrink-0">
+                <img id="sheikh-photo" src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-16 h-16 rounded-full object-cover border border-light-outline-variant shrink-0">
                 <div class="flex flex-col gap-gutter-xs">
                   <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Sheikh Responsável</span>
-                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md leading-none text-light-on-surface">Sheikh Ahmad</h2>
-                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">WhatsApp: (51) 99842-1100</span>
+                  <h2 id="sheikh-name" data-design-text-token="headline-md" class="font-headline text-headline-md leading-none text-light-on-surface">Sheikh Ahmad</h2>
+                  <span id="sheikh-whatsapp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">WhatsApp: (51) 99842-1100</span>
                 </div>
               </header>
 
               <!-- Group & Direct WhatsApp Buttons -->
               <div class="flex flex-col gap-gutter-sm">
-                <a href="#grupo-whatsapp" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <a id="sheikh-group-link" href="#grupo-whatsapp" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
                   <span data-design-text-token="label-lg">Entrar no grupo do WhatsApp</span>
                 </a>
-                <a href="#whatsapp-sheikh" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">
+                <a id="sheikh-direct-link" href="#whatsapp-sheikh" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-2.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-variant transition-colors duration-state-change">
                   <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
                   <span data-design-text-token="label-lg">Falar com o Sheikh</span>
                 </a>
@@ -265,7 +265,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="pt-4 border-t border-light-outline-variant flex flex-col gap-gutter-sm">
                 <div class="flex items-center justify-between gap-gutter-sm">
                   <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Pix para doação</span>
-                  <span data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Chave E-mail</span>
+                  <span id="pix-type-badge" data-design-text-token="label-sm" class="px-2.5 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">Chave E-mail</span>
                 </div>
 
                 <div class="rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant p-3.5 flex items-center justify-between gap-gutter-sm">
@@ -675,20 +675,20 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <!-- Sheikh Contact, WhatsApp Group & Pix Card -->
         <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-md">
           <header class="flex items-center gap-gutter-sm pb-3 border-b border-light-outline-variant">
-            <img src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-12 h-12 rounded-full object-cover border border-light-outline-variant shrink-0">
+            <img id="m-sheikh-photo" src="assets/sheikh.svg" alt="Sheikh Ahmad" class="w-12 h-12 rounded-full object-cover border border-light-outline-variant shrink-0">
             <div class="flex flex-col">
               <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Sheikh Responsável</span>
-              <h2 data-design-text-token="title-lg" class="font-headline text-title-lg leading-tight text-light-on-surface">Sheikh Ahmad</h2>
-              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">WhatsApp: (51) 99842-1100</span>
+              <h2 id="m-sheikh-name" data-design-text-token="title-lg" class="font-headline text-title-lg leading-tight text-light-on-surface">Sheikh Ahmad</h2>
+              <span id="m-sheikh-whatsapp" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums">WhatsApp: (51) 99842-1100</span>
             </div>
           </header>
 
           <div class="flex flex-col gap-gutter-xs">
-            <a href="#grupo-whatsapp" class="w-full inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
+            <a id="m-sheikh-group-link" href="#grupo-whatsapp" class="w-full inline-flex items-center justify-center gap-gutter-xs px-4 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">groups</span>
               <span data-design-text-token="label-lg">Entrar no grupo do WhatsApp</span>
             </a>
-            <a href="#whatsapp-sheikh" class="w-full inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm">
+            <a id="m-sheikh-direct-link" href="#whatsapp-sheikh" class="w-full inline-flex items-center justify-center gap-gutter-xs px-4 py-2 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm">
               <span class="material-symbols-outlined text-title-md" aria-hidden="true">chat</span>
               <span data-design-text-token="label-sm">Falar com o Sheikh</span>
             </a>
@@ -697,7 +697,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <div class="pt-3 border-t border-light-outline-variant flex flex-col gap-gutter-xs">
             <div class="flex items-center justify-between gap-gutter-sm">
               <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Pix para doação</span>
-              <span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">E-mail</span>
+              <span id="m-pix-type-badge" data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">E-mail</span>
             </div>
             <div class="rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant p-3 flex items-center justify-between gap-gutter-xs">
               <span id="m-pix-key" data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface">pix@alansarpoa.org.br</span>
@@ -1408,6 +1408,85 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         isOpen: function () { return open; },
         setOpen: function (next) { setOpen(!!next, true); }
       };
+    })();
+  </script>
+
+  <script>
+    // Dados públicos do Sheikh no cartão da página inicial — GET /api/public/sheikh.
+    // Sem autenticação; mantém os placeholders estáticos se o Sheikh ainda não preencheu os dados.
+    (function () {
+      'use strict';
+      var FALLBACK_PHOTO = 'assets/sheikh.svg';
+      var TYPE_LABELS = {
+        email: { desktop: 'Chave E-mail', mobile: 'E-mail' },
+        telefone: { desktop: 'Chave Telefone', mobile: 'Telefone' },
+        celular: { desktop: 'Chave Celular', mobile: 'Celular' },
+        cpf: { desktop: 'CPF', mobile: 'CPF' },
+        cnpj: { desktop: 'CNPJ', mobile: 'CNPJ' },
+        aleatoria: { desktop: 'Chave Aleatória', mobile: 'Aleatória' },
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function setText(id, value) { var el = $(id); if (el && value) el.textContent = value; }
+      function setHref(id, value) { var el = $(id); if (el && value) el.setAttribute('href', value); }
+
+      function formatWhatsApp(digits) {
+        var d = String(digits || '').replace(/\D/g, '');
+        if (d.length < 10) return '';
+        var ddd = d.slice(0, 2);
+        var rest = d.slice(2);
+        var first = rest.length === 9 ? rest.slice(0, 5) : rest.slice(0, 4);
+        var second = rest.length === 9 ? rest.slice(5) : rest.slice(4);
+        return '(' + ddd + ') ' + first + '-' + second;
+      }
+
+      function applySheikh(sheikh) {
+        if (!sheikh) return;
+
+        var name = String(sheikh.full_name || '').trim();
+        if (name) {
+          setText('sheikh-name', name);
+          setText('m-sheikh-name', name);
+          var photo = $('sheikh-photo'); if (photo) photo.alt = name;
+          var mPhoto = $('m-sheikh-photo'); if (mPhoto) mPhoto.alt = name;
+        }
+        if (sheikh.photo_url) {
+          var dImg = $('sheikh-photo'); if (dImg) dImg.src = sheikh.photo_url;
+          var mImg = $('m-sheikh-photo'); if (mImg) mImg.src = sheikh.photo_url;
+        }
+
+        var digits = String(sheikh.whatsapp_number || '').replace(/\D/g, '');
+        if (digits) {
+          var formatted = formatWhatsApp(digits);
+          if (formatted) {
+            setText('sheikh-whatsapp', 'WhatsApp: ' + formatted);
+            setText('m-sheikh-whatsapp', 'WhatsApp: ' + formatted);
+          }
+          var waLink = 'https://wa.me/' + digits;
+          setHref('sheikh-direct-link', waLink);
+          setHref('m-sheikh-direct-link', waLink);
+        }
+        if (sheikh.whatsapp_group_url) {
+          setHref('sheikh-group-link', sheikh.whatsapp_group_url);
+          setHref('m-sheikh-group-link', sheikh.whatsapp_group_url);
+        }
+
+        var pix = String(sheikh.pix_key || '').trim();
+        if (pix) {
+          setText('pix-key-text', pix);
+          setText('m-pix-key', pix);
+        }
+        var labels = TYPE_LABELS[sheikh.pix_key_type];
+        if (labels) {
+          setText('pix-type-badge', labels.desktop);
+          setText('m-pix-type-badge', labels.mobile);
+        }
+      }
+
+      fetch('/api/public/sheikh')
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) { if (data && data.ok) applySheikh(data.sheikh); })
+        .catch(function () { /* mantém placeholders estáticos */ });
     })();
   </script>
 
