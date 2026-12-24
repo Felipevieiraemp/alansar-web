@@ -422,6 +422,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           </section>
         </aside>
       </section>
+
+      <!-- Minhas Publicações (posts do Sheikh autenticado) -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-8 flex flex-col gap-gutter-lg">
+        <header class="flex flex-wrap items-center justify-between gap-gutter-md pb-4 border-b border-light-outline-variant">
+          <div class="flex flex-col">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Minhas Publicações</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts escritos publicados pela sua conta, com status e engajamento</p>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">description</span>
+        </header>
+
+        <div id="sheikh-posts-list" class="flex flex-col gap-gutter-sm">
+          <p id="sheikh-posts-empty" class="font-label text-label-sm text-light-on-surface-variant px-1 py-2">Carregando publicações…</p>
+        </div>
+      </section>
     </main>
 
   </div>
@@ -593,6 +608,21 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             <span data-design-text-token="label-lg">Salvar dados</span>
           </button>
         </form>
+      </section>
+
+      <!-- Minhas Publicações (mobile) -->
+      <section class="rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-md">
+        <header class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
+          <div class="flex flex-col">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">Minhas Publicações</h2>
+            <p data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Posts escritos da sua conta</p>
+          </div>
+          <span class="material-symbols-outlined text-title-lg text-light-primary" aria-hidden="true">description</span>
+        </header>
+
+        <div id="m-sheikh-posts-list" class="flex flex-col gap-gutter-sm">
+          <p id="m-sheikh-posts-empty" class="font-label text-label-sm text-light-on-surface-variant px-1 py-2">Carregando publicações…</p>
+        </div>
       </section>
     </main>
 
@@ -923,6 +953,74 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         } catch (err) { /* mantém placeholders */ }
       }
 
+      // ---------------------------------------------------------------- minhas publicações
+      var POST_STATUS_LABELS = { published: 'Publicado', draft: 'Rascunho', archived: 'Arquivado' };
+
+      function postListItemHtml(post) {
+        var status = POST_STATUS_LABELS[post.status] || post.status || '';
+        var d = new Date(post.created_at);
+        var date = isNaN(d.getTime()) ? '' : d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+        var bodyExcerpt = String(post.body || '');
+        if (bodyExcerpt.length > 140) bodyExcerpt = bodyExcerpt.slice(0, 140).trimEnd() + '…';
+        var category = post.category
+          ? '<span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm shrink-0">' + esc(post.category) + '</span>'
+          : '';
+        var youtube = post.youtube_url
+          ? '<a href="' + esc(post.youtube_url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 font-label text-label-sm text-light-primary hover:underline shrink-0">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>YouTube</a>'
+          : '';
+        var engagement = (post.likes || post.rating_count)
+          ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">' +
+              (post.likes ? '<span class="material-symbols-outlined text-label-md align-middle" aria-hidden="true">favorite</span> ' + post.likes : '') +
+              (post.rating_count ? ' · <span class="material-symbols-outlined text-label-md align-middle" aria-hidden="true">star</span> ' + post.rating_count : '') +
+            '</span>'
+          : '';
+        return '<div class="rounded-md bg-light-surface-container-low border border-light-outline-variant p-3.5 flex flex-col gap-gutter-xs">' +
+          '<div class="flex items-center justify-between gap-gutter-sm">' +
+            '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface truncate">' + esc(post.title) + '</span>' +
+            '<span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full border border-light-outline-variant text-light-on-surface-variant font-label text-label-sm shrink-0">' + esc(status) + '</span>' +
+          '</div>' +
+          (bodyExcerpt ? '<span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">' + esc(bodyExcerpt) + '</span>' : '') +
+          '<div class="flex items-center gap-gutter-sm flex-wrap pt-1">' + category +
+            (date ? '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant shrink-0">' + esc(date) + '</span>' : '') +
+            engagement + youtube +
+          '</div>' +
+        '</div>';
+      }
+
+      async function loadPosts() {
+        var lists = [$('sheikh-posts-list'), $('m-sheikh-posts-list')];
+        try {
+          var data = await api('/api/sheikh/posts');
+          var posts = (data && data.posts) || [];
+          lists.forEach(function (list) {
+            if (!list) return;
+            list.textContent = '';
+            if (!posts.length) {
+              var empty = document.createElement('p');
+              empty.className = 'font-label text-label-sm text-light-on-surface-variant px-1 py-2';
+              empty.textContent = 'Nenhuma publicação ainda. Use o compositor acima para publicar.';
+              list.appendChild(empty);
+              return;
+            }
+            posts.forEach(function (post) {
+              var item = document.createElement('div');
+              item.innerHTML = postListItemHtml(post);
+              list.appendChild(item.firstChild);
+            });
+          });
+        } catch (err) {
+          lists.forEach(function (list) {
+            if (!list) return;
+            list.textContent = '';
+            var error = document.createElement('p');
+            error.className = 'font-label text-label-sm text-light-error px-1 py-2';
+            error.textContent = 'Não foi possível carregar as publicações.';
+            list.appendChild(error);
+          });
+        }
+      }
+
       // ---------------------------------------------------------------- equipe
       function permissionsLabel(member) {
         if (member.can_publish_videos && member.can_publish_posts) return 'Vídeos e posts diários';
@@ -1236,6 +1334,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           postYoutubePreview.removeAttribute('src');
           setFeedback(postYoutubeHint, YOUTUBE_HINT_DEFAULT, 'muted');
           loadStats();
+          loadPosts();
           loadTeam();
         } catch (err) {
           setFeedback(feedbackEl, err.message || 'Não foi possível publicar.', 'error');
@@ -1356,6 +1455,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           mFormPost.reset();
           resetImage($('m-post-image-input'), $('m-post-image-preview'), $('m-post-image-placeholder'), $('m-post-image-name'), 'mPostImageFile');
           loadStats();
+          loadPosts();
           loadTeam();
         } catch (err) {
           setFeedback(feedbackEl, err.message || 'Não foi possível publicar.', 'error');
@@ -1464,6 +1564,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         applyIdentity(data);
         applyProfileEditor(data.sheikh);
         loadStats();
+        loadPosts();
         loadTeam();
       })();
     })();

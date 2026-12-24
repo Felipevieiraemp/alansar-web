@@ -506,6 +506,126 @@ async function handlePublicSheikh(req, res) {
   });
 }
 
+// ------------------------- Feed público (página inicial) -------------------------
+// GET /api/public/posts?limit=24&type=all|video|post — posts/vídeos published mais
+// recentes, com agregados anônimos de likes e estrelas. Sem autenticação.
+
+const PUBLIC_POSTS_LIMIT = 60; // máx por request
+const POST_TYPE_RE = /^(all|video|post)$/;
+
+async function handlePublicPosts(req, res) {
+  if (!rateLimit(`public-posts:${clientIp(req)}`, PUBLIC_POSTS_LIMIT, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas requisições. Aguarde alguns minutos.' });
+  }
+  const limitRaw = Number(req.query.get('limit') || 24);
+  const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(PUBLIC_POSTS_LIMIT, Math.floor(limitRaw))) : 24;
+  const typeParam = (req.query.get('type') || 'all').toLowerCase();
+  const type = POST_TYPE_RE.test(typeParam) ? typeParam : 'all';
+
+  const result = { ok: true, type, limit, posts: [], videos: [] };
+
+  if (type !== 'video') {
+    const postsRes = await pool.query(
+      `SELECT p.id, p.sheikh_id, p.title, p.category, p.body, p.image_url, p.youtube_url, p.created_at,
+              s.full_name AS sheikh_name, s.photo_url AS sheikh_photo,
+              (SELECT COUNT(*) FROM likes l WHERE l.target_type = 'post' AND l.target_id = p.id)::int AS likes,
+              (SELECT COUNT(*) FROM ratings r WHERE r.target_type = 'post' AND r.target_id = p.id)::int AS rating_count,
+              (SELECT COALESCE(ROUND(AVG(r.stars)::numeric, 1), 0) FROM ratings r WHERE r.target_type = 'post' AND r.target_id = p.id)::float AS avg_stars
+       FROM posts p
+       LEFT JOIN sheikhs s ON s.id = p.sheikh_id
+       WHERE p.status = 'published'
+       ORDER BY p.created_at DESC, p.id DESC
+       LIMIT $1`,
+      [limit]
+    );
+    result.posts = postsRes.rows.map((row) => {
+      const canonical = parseYouTubeUrl(row.youtube_url);
+      const videoId = canonical ? canonical.slice('https://www.youtube.com/watch?v='.length) : null;
+      return {
+        id: Number(row.id),
+        title: row.title,
+        category: row.category,
+        body: row.body,
+        image_url: row.image_url,
+        youtube: canonical
+          ? { url: canonical, video_id: videoId, thumbnail: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` }
+          : null,
+        created_at: row.created_at,
+        sheikh_name: row.sheikh_name,
+        sheikh_photo: row.sheikh_photo,
+        likes: row.likes,
+        rating_count: row.rating_count,
+        avg_stars: row.avg_stars,
+      };
+    });
+  }
+
+  if (type !== 'post') {
+    const videosRes = await pool.query(
+      `SELECT v.id, v.sheikh_id, v.title, v.description, v.video_url, v.cover_url, v.duration_seconds, v.created_at,
+              s.full_name AS sheikh_name
+       FROM videos v
+       LEFT JOIN sheikhs s ON s.id = v.sheikh_id
+       WHERE v.status = 'published'
+       ORDER BY v.created_at DESC, v.id DESC
+       LIMIT $1`,
+      [limit]
+    );
+    result.videos = videosRes.rows.map((row) => {
+      const canonical = parseYouTubeUrl(row.video_url);
+      const videoId = canonical ? canonical.slice('https://www.youtube.com/watch?v='.length) : null;
+      return {
+        id: Number(row.id),
+        title: row.title,
+        description: row.description,
+        video_url: canonical || row.video_url,
+        video_id: videoId,
+        cover_url: row.cover_url || (videoId ? `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg` : null),
+        duration_seconds: row.duration_seconds,
+        created_at: row.created_at,
+        sheikh_name: row.sheikh_name,
+      };
+    });
+  }
+
+  sendJson(res, 200, result);
+}
+
+// ------------------------- Posts do Sheikh (painel) -------------------------
+// GET /api/sheikh/posts — lista os posts do Sheikh autenticado (todos os status).
+
+async function handleSheikhListPosts(req, res) {
+  const { sheikh } = await requireSheikh(req);
+  const rows = await pool.query(
+    `SELECT p.id, p.title, p.category, p.body, p.image_url, p.youtube_url, p.status, p.created_at,
+            (SELECT COUNT(*) FROM likes l WHERE l.target_type = 'post' AND l.target_id = p.id)::int AS likes,
+            (SELECT COUNT(*) FROM ratings r WHERE r.target_type = 'post' AND r.target_id = p.id)::int AS rating_count
+     FROM posts p
+     WHERE p.sheikh_id = $1
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT 100`,
+    [sheikh.id]
+  );
+  sendJson(res, 200, {
+    ok: true,
+    posts: rows.rows.map((row) => {
+      const canonical = parseYouTubeUrl(row.youtube_url);
+      return {
+        id: Number(row.id),
+        title: row.title,
+        category: row.category,
+        body: row.body,
+        image_url: row.image_url,
+        youtube_url: canonical || row.youtube_url,
+        status: row.status,
+        created_at: row.created_at,
+        likes: row.likes,
+        rating_count: row.rating_count,
+      };
+    }),
+  });
+}
+
 // Atualiza os dados do cartão público do Sheikh: nome, bio, foto, WhatsApp, grupo e Pix (+tipo da chave).
 async function handleSheikhUpdateProfile(req, res) {
   if (!rateLimit(`sheikh-profile:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
@@ -732,6 +852,7 @@ function handleHealth(req, res) {
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
   const path = url.pathname;
+  req.query = url.searchParams;
   try {
     if (req.method === 'GET' && path === '/api/health') return handleHealth(req, res);
     if (req.method === 'POST' && path === '/api/auth/signup') return await handleSignup(req, res);
@@ -741,6 +862,8 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/auth/forgot-password') return await handleForgotPassword(req, res);
     if (req.method === 'POST' && path === '/api/auth/reset-password') return await handleResetPassword(req, res);
     if (req.method === 'GET' && path === '/api/public/sheikh') return await handlePublicSheikh(req, res);
+    if (req.method === 'GET' && path === '/api/public/posts') return await handlePublicPosts(req, res);
+    if (req.method === 'GET' && path === '/api/sheikh/posts') return await handleSheikhListPosts(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/me') return await handleSheikhMe(req, res);
     if (req.method === 'PUT' && path === '/api/sheikh/profile') return await handleSheikhUpdateProfile(req, res);
     if (req.method === 'GET' && path === '/api/sheikh/stats') return await handleSheikhStats(req, res);

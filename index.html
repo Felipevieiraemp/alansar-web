@@ -1490,5 +1490,270 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     })();
   </script>
 
+  <script>
+    // Feed dinâmico: publicações reais do Sheikh (posts + vídeos) vêm da API pública.
+    // Cards estáticos permanecem como fallback quando não há publicações publicadas.
+    (function () {
+      'use strict';
+
+      function esc(value) {
+        var div = document.createElement('div');
+        div.textContent = value == null ? '' : String(value);
+        return div.innerHTML;
+      }
+
+      function formatDate(iso) {
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      function formatDuration(totalSeconds) {
+        var seconds = Math.max(0, Math.round(Number(totalSeconds) || 0));
+        var m = Math.floor(seconds / 60);
+        var s = seconds % 60;
+        return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      }
+
+      function bindEngagement(card) {
+        var likeBtn = card.querySelector('.like-btn, .m-like-btn');
+        var starBtn = card.querySelector('.star-btn, .m-star-btn');
+        var saveBtn = card.querySelector('.save-btn, .m-save-btn');
+
+        if (likeBtn) {
+          likeBtn.addEventListener('click', function () {
+            var active = likeBtn.getAttribute('aria-pressed') === 'true';
+            var base = parseInt(likeBtn.getAttribute('data-count'), 10) || 0;
+            var icon = likeBtn.querySelector('.material-symbols-outlined');
+            var countEl = likeBtn.querySelector('.like-count, .m-like-count');
+            likeBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
+            icon.textContent = active ? 'favorite_border' : 'favorite';
+            icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+            countEl.textContent = String(active ? base : base + 1);
+            likeBtn.classList.toggle('bg-light-surface-variant', !active);
+            likeBtn.classList.toggle('text-light-primary', !active);
+          });
+        }
+        if (starBtn) {
+          starBtn.addEventListener('click', function () {
+            var active = starBtn.getAttribute('aria-pressed') === 'true';
+            var icon = starBtn.querySelector('.material-symbols-outlined');
+            starBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
+            icon.textContent = active ? 'star_border' : 'star';
+            icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+            starBtn.classList.toggle('bg-light-surface-variant', !active);
+          });
+        }
+        if (saveBtn) {
+          saveBtn.addEventListener('click', function () {
+            var active = saveBtn.getAttribute('aria-pressed') === 'true';
+            var icon = saveBtn.querySelector('.material-symbols-outlined');
+            var label = saveBtn.querySelector('.save-label, .m-save-label');
+            saveBtn.setAttribute('aria-pressed', active ? 'false' : 'true');
+            icon.textContent = active ? 'bookmark_border' : 'bookmark';
+            icon.style.fontVariationSettings = active ? '' : "'FILL' 1";
+            label.textContent = active ? 'Salvar' : 'Salvo';
+            saveBtn.classList.toggle('bg-light-primary', !active);
+            saveBtn.classList.toggle('text-light-on-primary', !active);
+            saveBtn.classList.toggle('bg-light-surface-container-low', active);
+            saveBtn.classList.toggle('text-light-on-surface-variant', active);
+          });
+        }
+      }
+
+      function videoCard(item, mobile) {
+        var sheikh = item.sheikh_name || 'Sheikh';
+        var avatar = item.sheikh_photo || 'assets/sheikh.svg';
+        var cover = item.cover_url || 'assets/video-khutbah.svg';
+        var dur = item.duration_seconds ? formatDuration(item.duration_seconds) : '';
+        var title = item.title || 'Vídeo do Sheikh';
+        var desc = item.description || '';
+        var date = formatDate(item.created_at);
+        var url = item.video_url || '';
+        var classes = mobile
+          ? 'm-feed-item rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-md'
+          : 'feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md';
+        var imgClass = mobile ? 'w-full h-44 object-cover' : 'w-full h-56 object-cover';
+        var playClass = mobile ? 'w-12 h-12' : 'w-14 h-14';
+        var badgePos = mobile ? 'bottom-2.5 right-2.5 px-2 py-0.5' : 'bottom-3 right-3 px-2.5 py-1';
+
+        var html =
+          '<div class="flex flex-col gap-gutter-md">' +
+            '<div class="relative rounded-DEFAULT overflow-hidden border border-light-outline-variant">' +
+              '<img src="' + esc(cover) + '" alt="' + esc(title) + '" class="' + imgClass + '">' +
+              '<div class="absolute inset-0 bg-light-on-surface/25 flex items-center justify-center">' +
+                '<button type="button" data-play aria-label="Reproduzir vídeo: ' + esc(title) + '" class="' + playClass + ' rounded-full bg-light-primary text-light-on-primary flex items-center justify-center">' +
+                  '<span class="material-symbols-outlined ' + (mobile ? 'text-title-lg' : 'text-headline-md') + '" style="font-variation-settings: \'FILL\' 1;" aria-hidden="true">play_arrow</span>' +
+                '</button>' +
+              '</div>' +
+              (dur ? '<span data-design-text-token="mono-sm" class="absolute ' + badgePos + ' rounded-full bg-light-on-surface/80 text-light-surface font-mono text-mono-sm tabular-nums">' + esc(dur) + '</span>' : '') +
+            '</div>' +
+            '<header class="flex items-center gap-gutter-sm">' +
+              '<img src="' + esc(avatar) + '" alt="' + esc(sheikh) + '" class="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0">' +
+              '<div class="flex flex-col">' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">' + esc(sheikh) + '</span>' +
+                '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Vídeo' + (date ? ' • ' + esc(date) : '') + '</span>' +
+              '</div>' +
+            '</header>' +
+            '<div class="flex flex-col gap-gutter-xs">' +
+              '<h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">' + esc(title) + '</h3>' +
+              (desc ? '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">' + esc(desc) + '</p>' : '') +
+            '</div>' +
+          '</div>' +
+          '<footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">' +
+            '<div class="flex items-center gap-gutter-xs">' +
+              '<button type="button" class="' + (mobile ? 'm-like-btn' : 'like-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-count="0" aria-pressed="false">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>' +
+                '<span data-design-text-token="label-sm" class="' + (mobile ? 'm-like-count' : 'like-count') + ' tabular-nums">0</span>' +
+              '</button>' +
+              '<button type="button" class="' + (mobile ? 'm-star-btn' : 'star-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm" aria-pressed="false">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>' +
+                '<span data-design-text-token="label-sm" class="tabular-nums">—</span>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" aria-label="Salvar vídeo" aria-pressed="false" class="' + (mobile ? 'm-save-btn' : 'save-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>' +
+              '<span data-design-text-token="label-sm" class="' + (mobile ? 'm-save-label' : 'save-label') + '">Salvar</span>' +
+            '</button>' +
+          '</footer>';
+
+        var card = document.createElement('article');
+        card.setAttribute('data-post-type', 'video');
+        card.setAttribute('data-dynamic', '1');
+        card.setAttribute('data-component-id', 'card-action');
+        card.setAttribute('data-component-type', 'card');
+        card.setAttribute('data-component-variant', 'action');
+        card.className = classes;
+        card.innerHTML = html;
+        var play = card.querySelector('[data-play]');
+        if (play && url) play.addEventListener('click', function () { window.open(url, '_blank', 'noopener'); });
+        bindEngagement(card);
+        return card;
+      }
+
+      function postCard(item, mobile) {
+        var sheikh = item.sheikh_name || 'Sheikh';
+        var avatar = item.sheikh_photo || 'assets/sheikh.svg';
+        var title = item.title || 'Post do Sheikh';
+        var body = String(item.body || '');
+        if (body.length > 320) body = body.slice(0, 320).trimEnd() + '…';
+        var date = formatDate(item.created_at);
+        var categories = ['Surah', 'Hadit', 'Estudos', 'Arabe'];
+        var category = item.category && categories.indexOf(item.category) !== -1 ? item.category : '';
+        var classes = mobile
+          ? 'm-feed-item rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-4 flex flex-col gap-gutter-md'
+          : 'feed-item h-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-6 flex flex-col justify-between gap-gutter-md';
+
+        var media = '';
+        if (item.image_url) {
+          media = '<div class="relative rounded-DEFAULT overflow-hidden border border-light-outline-variant">' +
+            '<img src="' + esc(item.image_url) + '" alt="' + esc(title) + '" class="' + (mobile ? 'w-full h-44 object-cover' : 'w-full h-56 object-cover') + '">' +
+          '</div>';
+        }
+
+        var youtubeLink = '';
+        if (item.youtube && item.youtube.url) {
+          youtubeLink = '<a href="' + esc(item.youtube.url) + '" target="_blank" rel="noopener" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-primary border border-light-outline-variant font-label text-label-sm hover:bg-light-surface-variant transition-colors duration-state-change self-start">' +
+            '<span class="material-symbols-outlined text-title-md" aria-hidden="true">smart_display</span>' +
+            '<span data-design-text-token="label-sm">Assistir no YouTube</span>' +
+          '</a>';
+        }
+
+        var html =
+          '<header class="flex items-center justify-between gap-gutter-sm">' +
+            '<div class="flex items-center gap-gutter-sm">' +
+              '<img src="' + esc(avatar) + '" alt="' + esc(sheikh) + '" class="w-10 h-10 rounded-full object-cover border border-light-outline-variant shrink-0">' +
+              '<div class="flex flex-col">' +
+                '<span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">' + esc(sheikh) + '</span>' +
+                '<span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Post do dia' + (date ? ' • ' + esc(date) : '') + '</span>' +
+              '</div>' +
+            '</div>' +
+            (category ? '<span data-design-text-token="label-sm" class="px-2 py-0.5 rounded-full bg-light-surface-variant text-light-primary font-label text-label-sm">' + esc(category) + '</span>' : '') +
+          '</header>' +
+          media +
+          '<div class="flex flex-col gap-gutter-xs">' +
+            '<h3 data-design-text-token="title-lg" class="font-title text-title-lg text-light-on-surface">' + esc(title) + '</h3>' +
+            (body ? '<p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">' + esc(body) + '</p>' : '') +
+            youtubeLink +
+          '</div>' +
+          '<footer class="pt-3 border-t border-light-outline-variant flex items-center justify-between gap-gutter-sm">' +
+            '<div class="flex items-center gap-gutter-xs">' +
+              '<button type="button" class="' + (mobile ? 'm-like-btn' : 'like-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm" data-count="' + (item.likes || 0) + '" aria-pressed="false">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">favorite_border</span>' +
+                '<span data-design-text-token="label-sm" class="' + (mobile ? 'm-like-count' : 'like-count') + ' tabular-nums">' + (item.likes || 0) + '</span>' +
+              '</button>' +
+              '<button type="button" class="' + (mobile ? 'm-star-btn' : 'star-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-secondary font-label text-label-sm" aria-pressed="false">' +
+                '<span class="material-symbols-outlined text-title-md" aria-hidden="true">star_border</span>' +
+                '<span data-design-text-token="label-sm" class="tabular-nums">' + (item.rating_count ? esc(item.avg_stars) : '—') + '</span>' +
+              '</button>' +
+            '</div>' +
+            '<button type="button" aria-label="Salvar publicação" aria-pressed="false" class="' + (mobile ? 'm-save-btn' : 'save-btn') + ' inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant font-label text-label-sm">' +
+              '<span class="material-symbols-outlined text-title-md" aria-hidden="true">bookmark_border</span>' +
+              '<span data-design-text-token="label-sm" class="' + (mobile ? 'm-save-label' : 'save-label') + '">Salvar</span>' +
+            '</button>' +
+          '</footer>';
+
+        var card = document.createElement('article');
+        card.setAttribute('data-post-type', 'post');
+        card.setAttribute('data-dynamic', '1');
+        card.setAttribute('data-component-id', 'card-action');
+        card.setAttribute('data-component-type', 'card');
+        card.setAttribute('data-component-variant', 'action');
+        card.className = classes;
+        card.innerHTML = html;
+        bindEngagement(card);
+        return card;
+      }
+
+      function renderFeed(data) {
+        var posts = (data && data.posts) || [];
+        var videos = (data && data.videos) || [];
+        if (!posts.length && !videos.length) return; // fallback: mantém cards estáticos
+
+        var firstDesktop = document.querySelector('#layout-desktop .feed-item');
+        var firstMobile = document.querySelector('#layout-mobile .m-feed-item');
+        var desktopGrid = firstDesktop ? firstDesktop.parentElement : null;
+        var mobileList = firstMobile ? firstMobile.parentElement : null;
+        if (!desktopGrid && !mobileList) return;
+
+        var items = [];
+        videos.forEach(function (v) { items.push({ type: 'video', item: v }); });
+        posts.forEach(function (p) { items.push({ type: 'post', item: p }); });
+        items.sort(function (a, b) {
+          return new Date(b.item.created_at || 0) - new Date(a.item.created_at || 0);
+        });
+
+        items.forEach(function (entry) {
+          if (desktopGrid) {
+            var card = entry.type === 'video' ? videoCard(entry.item, false) : postCard(entry.item, false);
+            desktopGrid.insertBefore(card, desktopGrid.firstChild);
+          }
+          if (mobileList) {
+            var mCard = entry.type === 'video' ? videoCard(entry.item, true) : postCard(entry.item, true);
+            mobileList.insertBefore(mCard, mobileList.firstChild);
+          }
+        });
+
+        // Cards estáticos são amostras: removidos do DOM quando há conteúdo real publicado
+        // (mantidos apenas como fallback quando a API não retorna nada).
+        if (desktopGrid) {
+          Array.prototype.forEach.call(desktopGrid.querySelectorAll(':scope > .feed-item'), function (card) {
+            if (card.getAttribute('data-dynamic') !== '1') card.remove();
+          });
+        }
+        if (mobileList) {
+          Array.prototype.forEach.call(mobileList.querySelectorAll(':scope > .m-feed-item'), function (card) {
+            if (card.getAttribute('data-dynamic') !== '1') card.remove();
+          });
+        }
+      }
+
+      fetch('/api/public/posts?limit=20')
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(function (data) { if (data && data.ok) renderFeed(data); })
+        .catch(function () { /* fallback estático mantido */ });
+    })();
+  </script>
+
 
 </body></html>
