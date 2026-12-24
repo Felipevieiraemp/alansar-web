@@ -1,8 +1,12 @@
-// API de autenticação — Al Ansar Centro Islâmico de POA
+// API de autenticação + painel do sheikh — Al Ansar Centro Islâmico de POA
 // Rotas: POST /api/auth/signup | POST /api/auth/login | GET /api/auth/me | POST /api/auth/logout
 //        POST /api/auth/forgot-password | POST /api/auth/reset-password | GET /api/health
+//        GET  /api/sheikh/me | GET /api/sheikh/stats | GET /api/sheikh/team
+//        POST /api/sheikh/posts | POST /api/sheikh/videos | POST /api/sheikh/invitations | POST /api/sheikh/uploads
 import http from 'node:http';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import pg from 'pg';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
@@ -77,13 +81,13 @@ function sendJson(res, status, body) {
   res.end(payload);
 }
 
-function readBody(req) {
+function readBody(req, maxBytes = BODY_LIMIT) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on('data', (c) => {
       size += c.length;
-      if (size > BODY_LIMIT) {
+      if (size > maxBytes) {
         reject(Object.assign(new Error('payload_too_large'), { status: 413 }));
         req.destroy();
         return;
@@ -332,6 +336,259 @@ async function handleResetPassword(req, res) {
   sendJson(res, 200, { ok: true, message: 'Senha redefinida com sucesso. Faça login com a nova senha.' });
 }
 
+// ---------------------------------------------------------------- painel do sheikh
+const UPLOADS_DIR = process.env.UPLOADS_DIR || '/data/uploads';
+const IMAGE_MAX_BYTES = 8 * 1024 * 1024; // 8 MB
+const VIDEO_MAX_BYTES = 60 * 1024 * 1024; // 60 MB
+const UPLOAD_BODY_LIMIT = 85 * 1024 * 1024; // base64 de 60 MB ≈ 80 MB
+const UPLOAD_URL_RE = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|mp4|webm)$/;
+const POST_CATEGORIES = ['Reflexão diária', 'Alcorão', 'Convivência'];
+const MIME_EXT = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'video/mp4': 'mp4',
+  'video/webm': 'webm',
+};
+
+function httpError(status, error, message) {
+  return Object.assign(new Error(message || error), { status, error });
+}
+
+// Verifica cookie de sessão + papel sheikh/admin + linha em sheikhs. Lança httpError em falha.
+async function requireSheikh(req) {
+  const token = parseCookies(req)[COOKIE_NAME];
+  if (!token) throw httpError(401, 'nao_autenticado', 'Faça login para acessar o painel.');
+  let payload;
+  try { payload = jwt.verify(token, JWT_SECRET); } catch { throw httpError(401, 'sessao_invalida', 'Sessão inválida. Faça login novamente.'); }
+  if (payload.role !== 'sheikh' && payload.role !== 'admin') {
+    throw httpError(403, 'sem_permissao', 'Acesso restrito ao painel do Sheikh.');
+  }
+  const found = await pool.query('SELECT * FROM sheikhs WHERE user_id = $1', [Number(payload.sub)]);
+  if (found.rowCount === 0) throw httpError(403, 'sheikh_nao_cadastrado', 'Seu usuário ainda não está cadastrado como Sheikh.');
+  return {
+    user: { id: Number(payload.sub), name: payload.name, email: payload.email, role: payload.role },
+    sheikh: found.rows[0],
+  };
+}
+
+// Magic bytes para não confiar apenas no mimeType declarado
+function checkMagic(buf, mimeType) {
+  if (buf.length < 12) return false;
+  if (mimeType === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (mimeType === 'image/png') return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (mimeType === 'image/webp') return buf.slice(0, 4).toString('ascii') === 'RIFF' && buf.slice(8, 12).toString('ascii') === 'WEBP';
+  if (mimeType === 'video/mp4') return buf.slice(4, 8).toString('ascii') === 'ftyp';
+  if (mimeType === 'video/webm') return buf[0] === 0x1a && buf[1] === 0x45 && buf[2] === 0xdf && buf[3] === 0xa3;
+  return false;
+}
+
+async function handleSheikhMe(req, res) {
+  const { user, sheikh } = await requireSheikh(req);
+  sendJson(res, 200, {
+    ok: true,
+    user,
+    sheikh: {
+      id: Number(sheikh.id),
+      full_name: sheikh.full_name,
+      bio: sheikh.bio,
+      photo_url: sheikh.photo_url,
+      whatsapp_number: sheikh.whatsapp_number,
+      whatsapp_group_url: sheikh.whatsapp_group_url,
+      pix_key: sheikh.pix_key,
+      can_publish_posts: sheikh.can_publish_posts,
+      can_publish_videos: sheikh.can_publish_videos,
+      is_active: sheikh.is_active,
+    },
+  });
+}
+
+async function handleSheikhStats(req, res) {
+  await requireSheikh(req);
+  const stats = await pool.query(
+    `SELECT
+       (SELECT COUNT(*) FROM posts WHERE status = 'published')::int +
+       (SELECT COUNT(*) FROM videos WHERE status = 'published')::int AS publicacoes,
+       (SELECT COUNT(*) FROM sheikhs WHERE is_active = true)::int AS sheikhs_ativos,
+       (SELECT COUNT(*) FROM likes)::int AS reacoes`
+  );
+  sendJson(res, 200, { ok: true, stats: stats.rows[0] });
+}
+
+async function handleSheikhTeam(req, res) {
+  const { sheikh } = await requireSheikh(req);
+  const rows = await pool.query(
+    `SELECT s.id, s.full_name, s.is_active, s.can_publish_posts, s.can_publish_videos,
+            u.name AS user_name, u.email AS user_email
+     FROM sheikhs s JOIN users u ON u.id = s.user_id
+     ORDER BY s.id`
+  );
+  const team = rows.rows.map((r) => ({
+    id: Number(r.id),
+    full_name: r.full_name,
+    is_active: r.is_active,
+    can_publish_posts: r.can_publish_posts,
+    can_publish_videos: r.can_publish_videos,
+    user_name: r.user_name,
+    user_email: r.user_email,
+    is_principal: Number(r.id) === Number(sheikh.id),
+  }));
+
+  const pending = await pool.query(
+    `SELECT email, full_name, permissions, expires_at
+     FROM sheikh_invitations
+     WHERE status = 'pending' AND expires_at > now()
+     ORDER BY created_at`
+  );
+  const invitations = pending.rows.map((r) => ({
+    email: r.email,
+    full_name: r.full_name || r.email,
+    permissions: r.permissions,
+    expires_at: r.expires_at,
+  }));
+
+  sendJson(res, 200, { ok: true, team, invitations });
+}
+
+async function handleSheikhCreatePost(req, res) {
+  if (!rateLimit(`sheikh-post:${clientIp(req)}`, 20, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitas publicações. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  if (!sheikh.can_publish_posts) throw httpError(403, 'sem_permissao', 'Seu perfil não pode publicar posts.');
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : null;
+  const text = typeof body.body === 'string' ? body.body.trim() : '';
+  const imageUrl = typeof body.imageUrl === 'string' && body.imageUrl.trim() ? body.imageUrl.trim() : null;
+
+  if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
+  if (text.length < 1 || text.length > 10000) return sendJson(res, 422, { error: 'texto_invalido', message: 'Escreva o texto da publicação (até 10.000 caracteres).' });
+  if (category && !POST_CATEGORIES.includes(category)) return sendJson(res, 422, { error: 'categoria_invalida', message: 'Categoria inválida.' });
+  if (imageUrl && !UPLOAD_URL_RE.test(imageUrl)) return sendJson(res, 422, { error: 'imagem_invalida', message: 'Imagem inválida. Anexe uma imagem pelos uploads do painel.' });
+
+  const inserted = await pool.query(
+    `INSERT INTO posts (sheikh_id, title, category, body, image_url)
+     VALUES ($1, $2, $3, $4, $5)
+     RETURNING id, title, category, body, image_url, status, created_at`,
+    [sheikh.id, title, category, text, imageUrl]
+  );
+  sendJson(res, 201, { ok: true, post: inserted.rows[0] });
+}
+
+async function handleSheikhCreateVideo(req, res) {
+  if (!rateLimit(`sheikh-video:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitos vídeos. Aguarde alguns minutos.' });
+  }
+  const { sheikh } = await requireSheikh(req);
+  if (!sheikh.can_publish_videos) throw httpError(403, 'sem_permissao', 'Seu perfil não pode publicar vídeos.');
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const title = typeof body.title === 'string' ? body.title.trim() : '';
+  const description = typeof body.description === 'string' && body.description.trim() ? body.description.trim() : null;
+  const videoUrl = typeof body.videoUrl === 'string' ? body.videoUrl.trim() : '';
+  const coverUrl = typeof body.coverUrl === 'string' && body.coverUrl.trim() ? body.coverUrl.trim() : null;
+  const durationSeconds = body.durationSeconds === undefined || body.durationSeconds === null || body.durationSeconds === ''
+    ? null
+    : Number(body.durationSeconds);
+
+  if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
+  if (!videoUrl || !UPLOAD_URL_RE.test(videoUrl) || !/\.(mp4|webm)$/i.test(videoUrl)) {
+    return sendJson(res, 422, { error: 'video_invalido', message: 'Arquivo de vídeo inválido. Anexe um MP4 ou WEBM pelos uploads do painel.' });
+  }
+  if (coverUrl && !UPLOAD_URL_RE.test(coverUrl)) return sendJson(res, 422, { error: 'capa_invalida', message: 'Capa inválida. Anexe uma imagem JPG, PNG ou WEBP.' });
+  if (durationSeconds !== null && (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 86400)) {
+    return sendJson(res, 422, { error: 'duracao_invalida', message: 'Duração inválida.' });
+  }
+
+  const inserted = await pool.query(
+    `INSERT INTO videos (sheikh_id, title, description, video_url, cover_url, duration_seconds)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, title, description, video_url, cover_url, duration_seconds, status, created_at`,
+    [sheikh.id, title, description, videoUrl, coverUrl, durationSeconds]
+  );
+  sendJson(res, 201, { ok: true, video: inserted.rows[0] });
+}
+
+async function handleSheikhInvite(req, res) {
+  if (!rateLimit(`sheikh-invite:${clientIp(req)}`, 10, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitos convites. Aguarde alguns minutos.' });
+  }
+  const { user } = await requireSheikh(req);
+  let body;
+  try { body = JSON.parse((await readBody(req)) || '{}'); } catch { return sendJson(res, 400, { error: 'json_invalido' }); }
+
+  const fullName = typeof body.fullName === 'string' ? body.fullName.trim() : '';
+  const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+  const role = typeof body.role === 'string' ? body.role : '';
+
+  if (fullName.length < 2 || fullName.length > 120) return sendJson(res, 422, { error: 'nome_invalido', message: 'Informe o nome do Sheikh (2 a 120 caracteres).' });
+  if (!EMAIL_RE.test(email) || email.length > 255) return sendJson(res, 422, { error: 'email_invalido', message: 'Informe um e-mail válido.' });
+  const permissions = role === 'videos_posts'
+    ? { posts: true, videos: true }
+    : role === 'posts_only'
+      ? { posts: true, videos: false }
+      : null;
+  if (!permissions) return sendJson(res, 422, { error: 'perfil_invalido', message: 'Perfil de permissão inválido.' });
+
+  const existing = await pool.query('SELECT 1 FROM sheikhs s JOIN users u ON u.id = s.user_id WHERE u.email = $1', [email]);
+  if (existing.rowCount > 0) return sendJson(res, 409, { error: 'sheikh_ja_cadastrado', message: 'Este e-mail já pertence a um Sheikh da equipe.' });
+
+  const pending = await pool.query(
+    "SELECT 1 FROM sheikh_invitations WHERE email = $1 AND status = 'pending' AND expires_at > now()",
+    [email]
+  );
+  if (pending.rowCount > 0) return sendJson(res, 409, { error: 'convite_pendente', message: 'Já existe um convite pendente para este e-mail.' });
+
+  const token = crypto.randomBytes(24).toString('hex');
+  const inserted = await pool.query(
+    `INSERT INTO sheikh_invitations (email, token, permissions, invited_by, full_name)
+     VALUES ($1, $2, $3::jsonb, $4, $5)
+     RETURNING expires_at`,
+    [email, token, JSON.stringify(permissions), user.id, fullName]
+  );
+  sendJson(res, 201, {
+    ok: true,
+    invitation: { token, full_name: fullName, email, permissions, expires_at: inserted.rows[0].expires_at },
+  });
+}
+
+async function handleSheikhUpload(req, res) {
+  if (!rateLimit(`sheikh-upload:${clientIp(req)}`, 30, 10 * 60 * 1000)) {
+    return sendJson(res, 429, { error: 'limite_atte', message: 'Muitos uploads. Aguarde alguns minutos.' });
+  }
+  await requireSheikh(req);
+  let body;
+  try { body = JSON.parse((await readBody(req, UPLOAD_BODY_LIMIT)) || '{}'); } catch (err) {
+    if (err && err.status === 413) return sendJson(res, 413, { error: 'payload_too_large', message: 'Arquivo grande demais. Envie até 60 MB.' });
+    return sendJson(res, 400, { error: 'json_invalido' });
+  }
+
+  const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+  const ext = MIME_EXT[mimeType];
+  if (!ext) return sendJson(res, 422, { error: 'tipo_invalido', message: 'Formato não suportado. Use JPG, PNG, WEBP, MP4 ou WEBM.' });
+
+  const data = typeof body.data === 'string' ? body.data : '';
+  if (!data) return sendJson(res, 422, { error: 'arquivo_vazio', message: 'Nenhum arquivo enviado.' });
+  let buf;
+  try { buf = Buffer.from(data, 'base64'); } catch { return sendJson(res, 422, { error: 'arquivo_ilegivel' }); }
+
+  const maxBytes = mimeType.startsWith('video/') ? VIDEO_MAX_BYTES : IMAGE_MAX_BYTES;
+  if (buf.length === 0) return sendJson(res, 422, { error: 'arquivo_vazio', message: 'Nenhum arquivo enviado.' });
+  if (buf.length > maxBytes) {
+    return sendJson(res, 413, { error: 'arquivo_grande', message: mimeType.startsWith('video/') ? 'Vídeo grande demais. Envie até 60 MB.' : 'Imagem grande demais. Envie até 8 MB.' });
+  }
+  if (!checkMagic(buf, mimeType)) return sendJson(res, 422, { error: 'tipo_invalido', message: 'O conteúdo do arquivo não corresponde ao formato declarado.' });
+
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+  const fileName = `${crypto.randomUUID()}.${ext}`;
+  fs.writeFileSync(path.join(UPLOADS_DIR, fileName), buf);
+  sendJson(res, 201, { ok: true, url: `/uploads/${fileName}`, size: buf.length });
+}
+
 function handleHealth(req, res) {
   sendJson(res, 200, { ok: true, service: 'alansar-auth-api' });
 }
@@ -348,8 +605,20 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && path === '/api/auth/logout') return handleLogout(req, res);
     if (req.method === 'POST' && path === '/api/auth/forgot-password') return await handleForgotPassword(req, res);
     if (req.method === 'POST' && path === '/api/auth/reset-password') return await handleResetPassword(req, res);
+    if (req.method === 'GET' && path === '/api/sheikh/me') return await handleSheikhMe(req, res);
+    if (req.method === 'GET' && path === '/api/sheikh/stats') return await handleSheikhStats(req, res);
+    if (req.method === 'GET' && path === '/api/sheikh/team') return await handleSheikhTeam(req, res);
+    if (req.method === 'POST' && path === '/api/sheikh/posts') return await handleSheikhCreatePost(req, res);
+    if (req.method === 'POST' && path === '/api/sheikh/videos') return await handleSheikhCreateVideo(req, res);
+    if (req.method === 'POST' && path === '/api/sheikh/invitations') return await handleSheikhInvite(req, res);
+    if (req.method === 'POST' && path === '/api/sheikh/uploads') return await handleSheikhUpload(req, res);
     sendJson(res, 404, { error: 'nao_encontrado' });
   } catch (err) {
+    if (err && err.status) {
+      if (!res.headersSent) sendJson(res, err.status, { error: err.error || 'erro', message: err.message });
+      else res.end();
+      return;
+    }
     console.error('[api] erro:', err);
     if (!res.headersSent) sendJson(res, 500, { error: 'erro_interno', message: 'Erro interno. Tente novamente.' });
     else res.end();

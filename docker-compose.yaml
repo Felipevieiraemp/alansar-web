@@ -9,6 +9,8 @@ services:
     networks:
       - alansar-net
       - coolify
+    volumes:
+      - alansar-uploads:/usr/share/nginx/html/uploads:ro
 
   api:
     build:
@@ -31,9 +33,14 @@ services:
     networks:
       - alansar-net
       - coolify
+    volumes:
+      - alansar-uploads:/data/uploads
 
 networks:
   alansar-net:
     driver: bridge
   coolify:
     external: true
+
+volumes:
+  alansar-uploads:

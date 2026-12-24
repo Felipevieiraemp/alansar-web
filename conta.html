@@ -575,6 +575,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return 'Não foi possível concluir agora. Tente novamente.';
       }
 
+      function destForRole(role) {
+        return role === 'sheikh' || role === 'admin' ? 'sheikh.html' : 'index.html#inicio';
+      }
+
       // ---------------------------------------------------------------- link de recuperação (#reset-token=)
       var RESET_TOKEN_RE = /^#reset-token=([a-f0-9]{32,128})$/i;
 
@@ -737,7 +741,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         postAuth('/api/auth/login', { email: email, password: pass }).then(function (res) {
           if (res.status === 200 && res.data.ok) {
             setFeedback(feedback, 'Bem-vindo de volta, ' + res.data.user.name + '!', 'success');
-            setTimeout(function () { window.location.href = 'index.html#inicio'; }, 1200);
+            setTimeout(function () { window.location.href = destForRole(res.data.user && res.data.user.role); }, 1200);
           } else {
             setBusy(btn, false);
             setFeedback(feedback, friendlyError(res.data), 'error');
@@ -909,7 +913,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         postAuth('/api/auth/login', { email: email, password: pass }).then(function (res) {
           if (res.status === 200 && res.data.ok) {
             setFeedback(mFeedback, 'Bem-vindo de volta, ' + res.data.user.name + '!', 'success');
-            setTimeout(function () { window.location.href = 'index.html#m-inicio'; }, 1200);
+            setTimeout(function () { window.location.href = destForRole(res.data.user && res.data.user.role); }, 1200);
           } else {
             setBusy(btn, false);
             setFeedback(mFeedback, friendlyError(res.data), 'error');
