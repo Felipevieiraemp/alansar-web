@@ -1723,7 +1723,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return new Date(b.item.created_at || 0) - new Date(a.item.created_at || 0);
         });
 
-        items.forEach(function (entry) {
+        // Insere em ordem inversa (mais antigo primeiro): como cada card entra
+        // antes do firstChild, o resultado final fica com o mais recente no topo.
+        for (var i = items.length - 1; i >= 0; i--) {
+          var entry = items[i];
           if (desktopGrid) {
             var card = entry.type === 'video' ? videoCard(entry.item, false) : postCard(entry.item, false);
             desktopGrid.insertBefore(card, desktopGrid.firstChild);
@@ -1732,7 +1735,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             var mCard = entry.type === 'video' ? videoCard(entry.item, true) : postCard(entry.item, true);
             mobileList.insertBefore(mCard, mobileList.firstChild);
           }
-        });
+        }
 
         // Cards estáticos são amostras: removidos do DOM quando há conteúdo real publicado
         // (mantidos apenas como fallback quando a API não retorna nada).
