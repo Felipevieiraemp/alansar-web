@@ -364,7 +364,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <div class="flex items-center gap-gutter-sm">
           <img src="assets/sheikh.svg" alt="Avatar do Sheikh" class="w-9 h-9 rounded-full object-cover border border-light-outline-variant shrink-0">
           <div class="flex flex-col">
-            <span id="m-header-sheikh-label" data-design-text-token="title-md" class="font-title text-title-md leading-none text-light-on-surface">Sheikh Responsável</span>
+            <span id="m-header-sheikh-label" data-design-text-token="title-md" class="font-title text-title-md leading-none text-light-on-surface">Sheikh</span>
             <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-primary">Sheikh Responsável</span>
           </div>
         </div>
@@ -604,10 +604,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }
 
       function applyIdentity(data) {
-        var name = data && data.sheikh && data.sheikh.full_name ? data.sheikh.full_name : 'Sheikh Responsável';
+        var name = data && data.sheikh && data.sheikh.full_name ? data.sheikh.full_name : 'Sheikh';
         var dLabel = $('header-sheikh-label');
         var mLabel = $('m-header-sheikh-label');
-        if (dLabel) dLabel.textContent = name;
+        if (dLabel) dLabel.textContent = name + ' • Responsável';
         if (mLabel) mLabel.textContent = name;
       }
 
