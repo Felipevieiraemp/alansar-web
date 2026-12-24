@@ -342,7 +342,33 @@ const IMAGE_MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 const VIDEO_MAX_BYTES = 60 * 1024 * 1024; // 60 MB
 const UPLOAD_BODY_LIMIT = 85 * 1024 * 1024; // base64 de 60 MB ≈ 80 MB
 const UPLOAD_URL_RE = /^\/uploads\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp|mp4|webm)$/;
-const POST_CATEGORIES = ['Reflexão diária', 'Alcorão', 'Convivência'];
+const POST_CATEGORIES = ['Surah', 'Hadit', 'Estudos', 'Arabe'];
+const YOUTUBE_ID_RE = /^[0-9A-Za-z_-]{11}$/;
+const YOUTUBE_CANONICAL_RE = /^https:\/\/www\.youtube\.com\/watch\?v=[0-9A-Za-z_-]{11}$/;
+
+// Aceita youtube.com/watch, youtu.be, shorts, embed e nocookie; retorna URL canônica watch?v=ID ou null.
+function parseYouTubeUrl(raw) {
+  if (typeof raw !== 'string') return null;
+  const value = raw.trim();
+  if (!value) return null;
+  if (YOUTUBE_CANONICAL_RE.test(value)) return value;
+  let u;
+  try { u = new URL(value); } catch { return null; }
+  if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+  const host = u.hostname.toLowerCase().replace(/^www\./, '');
+  let id = null;
+  if (host === 'youtu.be') {
+    id = u.pathname.slice(1).split('/')[0];
+  } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+    if (u.pathname === '/watch') id = u.searchParams.get('v');
+    else {
+      const parts = u.pathname.split('/').filter(Boolean);
+      if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'v') && parts[1]) id = parts[1];
+    }
+  }
+  if (!id || !YOUTUBE_ID_RE.test(id)) return null;
+  return `https://www.youtube.com/watch?v=${id}`;
+}
 const MIME_EXT = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -463,17 +489,20 @@ async function handleSheikhCreatePost(req, res) {
   const category = typeof body.category === 'string' && body.category.trim() ? body.category.trim() : null;
   const text = typeof body.body === 'string' ? body.body.trim() : '';
   const imageUrl = typeof body.imageUrl === 'string' && body.imageUrl.trim() ? body.imageUrl.trim() : null;
+  const youtubeRaw = typeof body.youtubeUrl === 'string' ? body.youtubeUrl.trim() : '';
+  const youtubeUrl = parseYouTubeUrl(youtubeRaw);
 
   if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
   if (text.length < 1 || text.length > 10000) return sendJson(res, 422, { error: 'texto_invalido', message: 'Escreva o texto da publicação (até 10.000 caracteres).' });
   if (category && !POST_CATEGORIES.includes(category)) return sendJson(res, 422, { error: 'categoria_invalida', message: 'Categoria inválida.' });
   if (imageUrl && !UPLOAD_URL_RE.test(imageUrl)) return sendJson(res, 422, { error: 'imagem_invalida', message: 'Imagem inválida. Anexe uma imagem pelos uploads do painel.' });
+  if (youtubeRaw && !youtubeUrl) return sendJson(res, 422, { error: 'youtube_invalido', message: 'Link do YouTube inválido. Use um link como https://www.youtube.com/watch?v=... ou https://youtu.be/...' });
 
   const inserted = await pool.query(
-    `INSERT INTO posts (sheikh_id, title, category, body, image_url)
-     VALUES ($1, $2, $3, $4, $5)
-     RETURNING id, title, category, body, image_url, status, created_at`,
-    [sheikh.id, title, category, text, imageUrl]
+    `INSERT INTO posts (sheikh_id, title, category, body, image_url, youtube_url)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING id, title, category, body, image_url, youtube_url, status, created_at`,
+    [sheikh.id, title, category, text, imageUrl, youtubeUrl]
   );
   sendJson(res, 201, { ok: true, post: inserted.rows[0] });
 }
@@ -496,8 +525,15 @@ async function handleSheikhCreateVideo(req, res) {
     : Number(body.durationSeconds);
 
   if (title.length < 2 || title.length > 200) return sendJson(res, 422, { error: 'titulo_invalido', message: 'Informe um título com 2 a 200 caracteres.' });
-  if (!videoUrl || !UPLOAD_URL_RE.test(videoUrl) || !/\.(mp4|webm)$/i.test(videoUrl)) {
-    return sendJson(res, 422, { error: 'video_invalido', message: 'Arquivo de vídeo inválido. Anexe um MP4 ou WEBM pelos uploads do painel.' });
+  const youtubeVideoUrl = parseYouTubeUrl(videoUrl);
+  let finalVideoUrl = null;
+  if (youtubeVideoUrl) {
+    finalVideoUrl = youtubeVideoUrl;
+  } else if (videoUrl && UPLOAD_URL_RE.test(videoUrl) && /\.(mp4|webm)$/i.test(videoUrl)) {
+    finalVideoUrl = videoUrl;
+  }
+  if (!finalVideoUrl) {
+    return sendJson(res, 422, { error: 'video_invalido', message: 'Vídeo inválido. Anexe um MP4 ou WEBM pelos uploads do painel, ou cole um link do YouTube.' });
   }
   if (coverUrl && !UPLOAD_URL_RE.test(coverUrl)) return sendJson(res, 422, { error: 'capa_invalida', message: 'Capa inválida. Anexe uma imagem JPG, PNG ou WEBP.' });
   if (durationSeconds !== null && (!Number.isInteger(durationSeconds) || durationSeconds < 1 || durationSeconds > 86400)) {
@@ -508,7 +544,7 @@ async function handleSheikhCreateVideo(req, res) {
     `INSERT INTO videos (sheikh_id, title, description, video_url, cover_url, duration_seconds)
      VALUES ($1, $2, $3, $4, $5, $6)
      RETURNING id, title, description, video_url, cover_url, duration_seconds, status, created_at`,
-    [sheikh.id, title, description, videoUrl, coverUrl, durationSeconds]
+    [sheikh.id, title, description, finalVideoUrl, coverUrl, durationSeconds]
   );
   sendJson(res, 201, { ok: true, video: inserted.rows[0] });
 }

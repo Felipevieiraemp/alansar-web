@@ -234,9 +234,10 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <div class="col-span-1 flex flex-col gap-gutter-xs">
                 <label for="post-cat" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Categoria</label>
                 <select id="post-cat" class="w-full px-3 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
-                  <option>Reflexão diária</option>
-                  <option>Alcorão</option>
-                  <option>Convivência</option>
+                  <option>Surah</option>
+                  <option>Hadit</option>
+                  <option>Estudos</option>
+                  <option>Arabe</option>
                 </select>
               </div>
             </div>
@@ -264,6 +265,17 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
               <input id="post-image-input" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
             </div>
 
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="post-youtube" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do vídeo do YouTube <span class="text-light-on-surface-variant">(opcional)</span></label>
+              <div class="flex items-start gap-gutter-md">
+                <div class="flex flex-col flex-1 min-w-0 gap-gutter-xs">
+                  <input id="post-youtube" type="url" maxlength="500" placeholder="Cole o link (ex: https://www.youtube.com/watch?v=...)" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+                  <span id="post-youtube-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">O vídeo será reproduzido dentro do post. Aceita links youtube.com/watch, youtu.be e Shorts.</span>
+                </div>
+                <img id="post-youtube-preview" alt="Prévia do vídeo do YouTube" class="w-20 h-14 rounded-sm object-cover border border-light-outline-variant hidden shrink-0">
+              </div>
+            </div>
+
             <div class="pt-2 flex items-center justify-between gap-gutter-md">
               <span id="composer-feedback" role="status" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Será publicado no mural inicial da Al Ansar.</span>
               <button id="publish-post-btn" type="submit" class="inline-flex items-center gap-gutter-xs px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change disabled:opacity-60 disabled:cursor-not-allowed">
@@ -284,6 +296,12 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
                 <label for="video-dur" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Duração</label>
                 <input id="video-dur" type="text" placeholder="16:30" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-mono text-mono-sm tabular-nums focus:border-light-primary focus:ring-light-primary">
               </div>
+            </div>
+
+            <div class="flex flex-col gap-gutter-xs">
+              <label for="video-youtube" data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Link do vídeo do YouTube <span class="text-light-on-surface-variant">(alternativa ao arquivo)</span></label>
+              <input id="video-youtube" type="url" maxlength="500" placeholder="Cole o link (ex: https://www.youtube.com/watch?v=...)" class="w-full px-4 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+              <span id="video-youtube-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Se informar um link válido, ele será usado no lugar do arquivo enviado.</span>
             </div>
 
             <div class="flex flex-col gap-gutter-xs">
@@ -400,6 +418,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <form id="m-form-post" class="flex flex-col gap-gutter-sm" novalidate>
           <input id="m-post-title" type="text" maxlength="200" placeholder="Título do post do dia" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
           <textarea id="m-post-body" rows="3" maxlength="10000" placeholder="Escreva a reflexão do dia..." class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"></textarea>
+          <select id="m-post-cat" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+            <option>Surah</option>
+            <option>Hadit</option>
+            <option>Estudos</option>
+            <option>Arabe</option>
+          </select>
+          <input id="m-post-youtube" type="url" maxlength="500" placeholder="Link do vídeo do YouTube (opcional)" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          <span id="m-post-youtube-hint" data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Cole um link youtube.com/watch, youtu.be ou Shorts para reproduzir dentro do post.</span>
 
           <div class="rounded-DEFAULT border border-dashed border-light-outline-variant bg-light-surface-container-low p-3 flex items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm min-w-0">
@@ -421,6 +447,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <form id="m-form-video" class="hidden flex-col gap-gutter-sm" novalidate>
           <input id="m-video-title" type="text" maxlength="200" placeholder="Título do vídeo" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
+          <input id="m-video-youtube" type="url" maxlength="500" placeholder="Link do YouTube (alternativa ao arquivo)" class="w-full px-3.5 py-2.5 rounded-DEFAULT bg-light-surface-container-low border border-light-outline-variant text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary">
           <div class="rounded-DEFAULT border border-dashed border-light-outline-variant bg-light-surface-container-low p-3 flex items-center justify-between gap-gutter-sm">
             <div class="flex items-center gap-gutter-sm min-w-0">
               <img id="m-video-cover-preview" alt="Capa do vídeo" class="w-14 h-10 rounded-sm object-cover hidden">
@@ -574,6 +601,37 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           return first * 3600 + second * 60 + Number(match[3]);
         }
         return first * 60 + second;
+      }
+
+      var YT_ID_RE = /^[0-9A-Za-z_-]{11}$/;
+
+      // Espelho do parser do servidor: retorna URL canônica watch?v=ID ou null.
+      function parseYouTube(value) {
+        var text = String(value || '').trim();
+        if (!text) return null;
+        var canonical = text.match(/^https:\/\/www\.youtube\.com\/watch\?v=([0-9A-Za-z_-]{11})$/);
+        if (canonical) return text;
+        var u;
+        try { u = new URL(text); } catch (err) { return null; }
+        if (u.protocol !== 'https:' && u.protocol !== 'http:') return null;
+        var host = u.hostname.toLowerCase().replace(/^www\./, '');
+        var id = null;
+        if (host === 'youtu.be') {
+          id = u.pathname.slice(1).split('/')[0];
+        } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+          if (u.pathname === '/watch') id = u.searchParams.get('v');
+          else {
+            var parts = u.pathname.split('/').filter(Boolean);
+            if ((parts[0] === 'shorts' || parts[0] === 'embed' || parts[0] === 'v') && parts[1]) id = parts[1];
+          }
+        }
+        if (!id || !YT_ID_RE.test(id)) return null;
+        return 'https://www.youtube.com/watch?v=' + id;
+      }
+
+      function youtubeThumb(canonicalUrl) {
+        var id = canonicalUrl.slice('https://www.youtube.com/watch?v='.length);
+        return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg';
       }
 
       function initialsOf(name) {
@@ -790,6 +848,33 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       bindImageInput($('m-post-image-input'), $('m-post-image-preview'), $('m-post-image-placeholder'), $('m-post-image-name'), null, 'mPostImageFile', IMAGE_MAX_BYTES);
       $('m-post-image-btn').addEventListener('click', function () { $('m-post-image-input').click(); });
 
+      // ---------------------------------------------------------------- link do YouTube (preview no post desktop)
+      var postYoutubeInput = $('post-youtube');
+      var postYoutubePreview = $('post-youtube-preview');
+      var postYoutubeHint = $('post-youtube-hint');
+      var YOUTUBE_HINT_DEFAULT = 'O vídeo será reproduzido dentro do post. Aceita links youtube.com/watch, youtu.be e Shorts.';
+
+      postYoutubeInput.addEventListener('input', function () {
+        var value = postYoutubeInput.value.trim();
+        if (!value) {
+          postYoutubePreview.classList.add('hidden');
+          postYoutubePreview.removeAttribute('src');
+          setFeedback(postYoutubeHint, YOUTUBE_HINT_DEFAULT, 'muted');
+          return;
+        }
+        var canonical = parseYouTube(value);
+        if (canonical) {
+          postYoutubePreview.src = youtubeThumb(canonical);
+          postYoutubePreview.classList.remove('hidden');
+          setFeedback(postYoutubeHint, 'Vídeo do YouTube detectado.', 'success');
+        } else {
+          postYoutubePreview.classList.add('hidden');
+          postYoutubePreview.removeAttribute('src');
+          setFeedback(postYoutubeHint, 'Link do YouTube inválido. Exemplo: https://www.youtube.com/watch?v=...', 'error');
+        }
+      });
+      postYoutubePreview.addEventListener('error', function () { postYoutubePreview.classList.add('hidden'); });
+
       // ---------------------------------------------------------------- vídeo: metadados + capa automática
       function probeVideo(fileInput, prefix, stateObj) {
         return new Promise(function (resolve) {
@@ -877,6 +962,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var title = $('post-title').value.trim();
         var body = $('post-body').value.trim();
         var category = $('post-cat').value;
+        var youtubeValue = $('post-youtube').value.trim();
         var feedbackEl = $('composer-feedback');
         var button = $('publish-post-btn');
 
@@ -888,6 +974,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           setFeedback(feedbackEl, 'Escreva o texto da publicação.', 'error');
           return;
         }
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
 
         button.disabled = true;
         setFeedback(feedbackEl, 'Publicando…', 'muted');
@@ -897,10 +991,13 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             setFeedback(feedbackEl, 'Enviando imagem…', 'muted');
             imageUrl = await uploadFile(state.postImageFile);
           }
-          await jsonPost('/api/sheikh/posts', { title: title, category: category, body: body, imageUrl: imageUrl });
+          await jsonPost('/api/sheikh/posts', { title: title, category: category, body: body, imageUrl: imageUrl, youtubeUrl: youtubeUrl });
           setFeedback(feedbackEl, 'Post "' + title + '" publicado no mural da Al Ansar!', 'success');
           formPost.reset();
           resetImage($('post-image-input'), $('post-image-preview'), $('post-image-placeholder'), $('post-image-name'), 'postImageFile');
+          postYoutubePreview.classList.add('hidden');
+          postYoutubePreview.removeAttribute('src');
+          setFeedback(postYoutubeHint, YOUTUBE_HINT_DEFAULT, 'muted');
           loadStats();
           loadTeam();
         } catch (err) {
@@ -916,6 +1013,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         var title = $('video-title').value.trim();
         var description = $('video-desc').value.trim();
         var durationInput = $('video-dur').value.trim();
+        var youtubeValue = $('video-youtube').value.trim();
         var feedbackEl = $('video-feedback');
         var button = $('publish-video-btn');
 
@@ -923,8 +1021,16 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           setFeedback(feedbackEl, 'Informe um título com 2 a 200 caracteres.', 'error');
           return;
         }
-        if (!state.videoFile) {
-          setFeedback(feedbackEl, 'Selecione um arquivo de vídeo (MP4 ou WEBM até 60 MB).', 'error');
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
+        if (!youtubeUrl && !state.videoFile) {
+          setFeedback(feedbackEl, 'Selecione um arquivo de vídeo (MP4 ou WEBM até 60 MB) ou informe um link do YouTube.', 'error');
           return;
         }
 
@@ -940,11 +1046,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }
 
         button.disabled = true;
-        setFeedback(feedbackEl, 'Enviando vídeo… (pode levar alguns instantes)', 'muted');
+        setFeedback(feedbackEl, youtubeUrl ? 'Publicando vídeo…' : 'Enviando vídeo… (pode levar alguns instantes)', 'muted');
         try {
-          var videoUrl = await uploadFile(state.videoFile);
-          setFeedback(feedbackEl, 'Enviando capa…', 'muted');
-          var coverUrl = state.videoCoverDataUrl ? await uploadDataUrl(state.videoCoverDataUrl) : null;
+          var videoUrl = youtubeUrl || (await uploadFile(state.videoFile));
+          var coverUrl = null;
+          if (!youtubeUrl || state.videoCoverDataUrl) {
+            setFeedback(feedbackEl, 'Enviando capa…', 'muted');
+            coverUrl = state.videoCoverDataUrl ? await uploadDataUrl(state.videoCoverDataUrl) : null;
+          }
           await jsonPost('/api/sheikh/videos', {
             title: title,
             description: description || null,
@@ -975,6 +1084,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         event.preventDefault();
         var title = $('m-post-title').value.trim();
         var body = $('m-post-body').value.trim();
+        var category = $('m-post-cat').value;
+        var youtubeValue = $('m-post-youtube').value.trim();
         var feedbackEl = $('m-composer-feedback');
         var button = $('m-publish-btn');
 
@@ -986,6 +1097,14 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           setFeedback(feedbackEl, 'Escreva o texto da publicação.', 'error');
           return;
         }
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
 
         button.disabled = true;
         setFeedback(feedbackEl, 'Publicando…', 'muted');
@@ -995,7 +1114,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
             setFeedback(feedbackEl, 'Enviando imagem…', 'muted');
             imageUrl = await uploadFile(state.mPostImageFile);
           }
-          await jsonPost('/api/sheikh/posts', { title: title, category: null, body: body, imageUrl: imageUrl });
+          await jsonPost('/api/sheikh/posts', { title: title, category: category, body: body, imageUrl: imageUrl, youtubeUrl: youtubeUrl });
           setFeedback(feedbackEl, 'Publicado com sucesso no mural da Al Ansar!', 'success');
           mFormPost.reset();
           resetImage($('m-post-image-input'), $('m-post-image-preview'), $('m-post-image-placeholder'), $('m-post-image-name'), 'mPostImageFile');
@@ -1012,6 +1131,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       mFormVideo.addEventListener('submit', async function (event) {
         event.preventDefault();
         var title = $('m-video-title').value.trim();
+        var youtubeValue = $('m-video-youtube').value.trim();
         var feedbackEl = $('m-video-feedback');
         var button = $('m-publish-video-btn');
 
@@ -1019,15 +1139,23 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           setFeedback(feedbackEl, 'Informe um título com 2 a 200 caracteres.', 'error');
           return;
         }
-        if (!state.mVideoFile) {
-          setFeedback(feedbackEl, 'Anexe um arquivo de vídeo (MP4 ou WEBM até 60 MB).', 'error');
+        var youtubeUrl = null;
+        if (youtubeValue) {
+          youtubeUrl = parseYouTube(youtubeValue);
+          if (!youtubeUrl) {
+            setFeedback(feedbackEl, 'Link do YouTube inválido. Use youtube.com/watch, youtu.be ou Shorts.', 'error');
+            return;
+          }
+        }
+        if (!youtubeUrl && !state.mVideoFile) {
+          setFeedback(feedbackEl, 'Anexe um arquivo de vídeo (MP4 ou WEBM até 60 MB) ou informe um link do YouTube.', 'error');
           return;
         }
 
         button.disabled = true;
-        setFeedback(feedbackEl, 'Enviando vídeo… (pode levar alguns instantes)', 'muted');
+        setFeedback(feedbackEl, youtubeUrl ? 'Publicando vídeo…' : 'Enviando vídeo… (pode levar alguns instantes)', 'muted');
         try {
-          var videoUrl = await uploadFile(state.mVideoFile);
+          var videoUrl = youtubeUrl || (await uploadFile(state.mVideoFile));
           var coverUrl = state.mVideoCoverDataUrl ? await uploadDataUrl(state.mVideoCoverDataUrl) : null;
           await jsonPost('/api/sheikh/videos', {
             title: title,
